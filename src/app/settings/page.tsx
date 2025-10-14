@@ -44,6 +44,7 @@ function SalaryCard() {
 
   const handleSave = () => {
     updateMonthlySalary(salary);
+    // Maybe show a toast message here to confirm save
   };
 
   return (
@@ -315,5 +316,3 @@ export default function SettingsPage() {
     </SidebarProvider>
   );
 }
-
-    
