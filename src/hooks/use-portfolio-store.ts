@@ -1,0 +1,34 @@
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import type { Asset } from '@/lib/data';
+import { initialAssets } from '@/lib/data';
+
+interface PortfolioState {
+  assets: Asset[];
+  addAsset: (asset: Asset) => void;
+  updateAsset: (asset: Asset) => void;
+  deleteAsset: (assetId: string) => void;
+  reset: () => void;
+}
+
+export const usePortfolioStore = create<PortfolioState>()(
+  persist(
+    (set) => ({
+      assets: initialAssets,
+      addAsset: (asset) => set((state) => ({ assets: [...state.assets, asset] })),
+      updateAsset: (asset) =>
+        set((state) => ({
+          assets: state.assets.map((a) => (a.id === asset.id ? asset : a)),
+        })),
+      deleteAsset: (assetId) =>
+        set((state) => ({
+          assets: state.assets.filter((a) => a.id !== assetId),
+        })),
+      reset: () => set({ assets: initialAssets }),
+    }),
+    {
+      name: 'portfolio-storage', // name of the item in the storage (must be unique)
+      storage: createJSONStorage(() => localStorage), // (optional) by default, 'localStorage' is used
+    }
+  )
+);

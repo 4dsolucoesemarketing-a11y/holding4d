@@ -14,14 +14,14 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import type { LucideIcon } from 'lucide-react';
+import * as LucideIcons from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
 import { ArrowRight } from 'lucide-react';
 
 type AssetRow = {
   name: string;
-  icon: LucideIcon;
+  iconName: string;
   value: number;
   percentage: number;
   variation: number;
@@ -30,6 +30,13 @@ type AssetRow = {
 type AssetTableProps = {
   assets: AssetRow[];
 };
+
+const Icon = ({ name, ...props }: { name: string } & LucideIcons.LucideProps) => {
+    const LucideIcon = LucideIcons[name as keyof typeof LucideIcons] as LucideIcons.LucideIcon;
+    if (!LucideIcon) return null;
+    return <LucideIcon {...props} />;
+};
+
 
 export default function AssetTable({ assets }: AssetTableProps) {
   const formatCurrency = (value: number) =>
@@ -54,13 +61,12 @@ export default function AssetTable({ assets }: AssetTableProps) {
           </TableHeader>
           <TableBody>
             {assets.map((asset) => {
-              const Icon = asset.icon;
               const isPositive = asset.variation >= 0;
               return (
                 <TableRow key={asset.name} className="cursor-pointer hover:bg-muted/50">
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <Icon className="h-5 w-5 text-muted-foreground" />
+                      <Icon name={asset.iconName} className="h-5 w-5 text-muted-foreground" />
                       <span className="font-medium">{asset.name}</span>
                     </div>
                   </TableCell>

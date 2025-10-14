@@ -32,10 +32,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { portfolioData, Asset } from "@/lib/data";
+import { usePortfolioStore } from "@/hooks/use-portfolio-store";
+import type { Asset } from "@/lib/data";
 
 export default function SettingsPage() {
-  const [assets, setAssets] = useState<Asset[]>(portfolioData.assets);
+  const { assets, addAsset, updateAsset, deleteAsset, reset } = usePortfolioStore();
   const [editingAssetId, setEditingAssetId] = useState<string | null>(null);
   const [editedAsset, setEditedAsset] = useState<Asset | null>(null);
 
@@ -43,7 +44,7 @@ export default function SettingsPage() {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const newAsset: Asset = {
-      id: (assets.length + 1).toString(),
+      id: Date.now().toString(),
       name: formData.get("name") as string,
       category: formData.get("category") as Asset['category'],
       value: parseFloat(formData.get("value") as string),
@@ -51,17 +52,17 @@ export default function SettingsPage() {
       status: "ativo",
       notes: formData.get("notes") as string,
     };
-    setAssets([...assets, newAsset]);
+    addAsset(newAsset);
     e.currentTarget.reset();
   };
 
   const handleDeleteAsset = (assetId: string) => {
-    setAssets(assets.filter((asset) => asset.id !== assetId));
+    deleteAsset(assetId);
   };
   
   const handleEditClick = (asset: Asset) => {
     setEditingAssetId(asset.id);
-    setEditedAsset(asset);
+    setEditedAsset({ ...asset });
   };
 
   const handleCancelEdit = () => {
@@ -71,7 +72,7 @@ export default function SettingsPage() {
 
   const handleSaveEdit = (assetId: string) => {
     if (!editedAsset) return;
-    setAssets(assets.map((asset) => (asset.id === assetId ? editedAsset : asset)));
+    updateAsset(editedAsset);
     setEditingAssetId(null);
     setEditedAsset(null);
   };
@@ -183,7 +184,7 @@ export default function SettingsPage() {
                     <h3 className="text-lg font-semibold text-primary">Tabela de Ativos</h3>
                     <div className="flex gap-2">
                       <Button variant="outline" size="sm"><Download className="mr-2" /> Exportar CSV</Button>
-                      <Button variant="destructive" size="sm"><RotateCcw className="mr-2" /> Resetar Simulação</Button>
+                      <Button variant="destructive" size="sm" onClick={reset}><RotateCcw className="mr-2" /> Resetar Simulação</Button>
                     </div>
                   </div>
                   <div className="rounded-md border">

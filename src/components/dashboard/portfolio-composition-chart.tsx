@@ -37,6 +37,7 @@ const chartColors = [
 export default function PortfolioCompositionChart({ data }: PortfolioCompositionChartProps) {
   const chartConfig = useMemo(() => {
     const config: ChartConfig = {};
+    if (!data) return config;
     data.forEach((item, index) => {
         config[item.name] = {
             label: item.name,
@@ -45,6 +46,8 @@ export default function PortfolioCompositionChart({ data }: PortfolioComposition
     });
     return config;
   }, [data]);
+
+  const chartData = useMemo(() => data?.filter(d => d.value > 0) ?? [], [data]);
 
   return (
     <>
@@ -62,13 +65,13 @@ export default function PortfolioCompositionChart({ data }: PortfolioComposition
               content={<ChartTooltipContent nameKey="name" hideLabel />}
             />
             <Pie
-              data={data}
+              data={chartData}
               dataKey="value"
               nameKey="name"
               innerRadius="60%"
               strokeWidth={5}
             >
-              {data.map((entry, index) => (
+              {chartData.map((entry, index) => (
                 <Cell
                   key={`cell-${index}`}
                   fill={chartColors[index % chartColors.length]}

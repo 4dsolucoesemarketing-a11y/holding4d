@@ -10,7 +10,7 @@ import {
   Settings,
   Wallet,
 } from 'lucide-react';
-import { portfolioData } from '@/lib/data';
+import { initialHistory } from '@/lib/data';
 import type { Asset } from '@/lib/data';
 import {
   Sidebar,
@@ -33,9 +33,33 @@ import AiInsights from '@/components/dashboard/ai-insights';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useMemo } from 'react';
+import { usePortfolioStore } from '@/hooks/use-portfolio-store';
 
 export default function Home() {
-  const { total, variacaoMensal, lucroAcumulado, assets, historico } = portfolioData;
+  const { assets } = usePortfolioStore();
+
+  const portfolioData = useMemo(() => {
+    const total = assets.reduce((sum, asset) => sum + asset.value, 0);
+    const categorias = assets.reduce((acc, asset) => {
+      const key = asset.category.toLowerCase();
+      if (!acc[key]) {
+        acc[key] = 0;
+      }
+      acc[key] += asset.value;
+      return acc;
+    }, {} as Record<string, number>);
+  
+    return {
+      assets,
+      total,
+      variacaoMensal: 4.2, // This will need to be calculated dynamically later
+      lucroAcumulado: 52100, // This will need to be calculated dynamically later
+      categorias,
+      historico: initialHistory
+    };
+  }, [assets]);
+
+  const { total, variacaoMensal, lucroAcumulado, historico } = portfolioData;
 
   const assetCategories = useMemo(() => [
     { name: 'Ações', icon: Activity, value: portfolioData.categorias['ações'] || 0, variation: 8.1 },
@@ -44,7 +68,7 @@ export default function Home() {
     { name: 'Caixa', icon: Banknote, value: portfolioData.categorias['caixa'] || 0, variation: 0.0 },
     { name: 'Produtos', icon: Box, value: portfolioData.categorias['produtos'] || 0, variation: -2.0 },
     { name: 'Infoprodutos', icon: BookOpen, value: portfolioData.categorias['infoprodutos'] || 0, variation: 12.0 },
-  ].map(cat => ({...cat, percentage: (cat.value / total) * 100 })), [total]);
+  ].map(cat => ({...cat, percentage: (cat.value / total) * 100 })), [total, portfolioData.categorias]);
 
 
   return (
@@ -96,7 +120,7 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 gap-4">
-            <AssetTable assets={assetCategories} />
+            <AssetTable assets={assetCategories.map(c => ({...c, name: c.name, iconName: c.icon.displayName as string || ''}))} />
           </div>
 
           <div className="flex justify-end">
