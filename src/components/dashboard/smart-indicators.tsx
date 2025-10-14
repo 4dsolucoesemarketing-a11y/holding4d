@@ -1,0 +1,70 @@
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Droplets, Target, Shield, Gauge } from 'lucide-react';
+
+type SmartIndicatorsProps = {
+  portfolio: {
+    total: number;
+    variacaoMensal: number;
+    lucroAcumulado: number;
+    categorias: {
+      caixa: number;
+      [key: string]: number;
+    };
+  };
+};
+
+export default function SmartIndicators({ portfolio }: SmartIndicatorsProps) {
+  const roiMensal = (portfolio.total * (portfolio.variacaoMensal / 100)) / portfolio.total * 100;
+  const liquidez = (portfolio.categorias.caixa / portfolio.total) * 100;
+  // Dummy volatility for risk calculation
+  const volatilidadeMedia = 0.8; 
+  const riscoFinanceiro = Math.abs(portfolio.variacaoMensal) * volatilidadeMedia;
+
+
+  const indicators = [
+    {
+      title: 'ROI Mensal',
+      value: `${roiMensal.toFixed(2)}%`,
+      icon: Gauge,
+      description: 'Rentabilidade geral',
+    },
+    {
+      title: 'Liquidez Patrimonial',
+      value: `${liquidez.toFixed(2)}%`,
+      icon: Droplets,
+      description: 'Acesso rápido a capital',
+    },
+    {
+      title: 'Alocação Ideal 4D',
+      value: '40/30/20/10',
+      icon: Target,
+      description: 'Invest/Cresc/Liq/Risco',
+    },
+    {
+      title: 'Risco Financeiro',
+      value: `${riscoFinanceiro.toFixed(2)}`,
+      icon: Shield,
+      description: 'Exposição à volatilidade',
+    },
+  ];
+
+  return (
+    <>
+      {indicators.map((indicator) => {
+        const Icon = indicator.icon;
+        return (
+          <Card key={indicator.title}>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">{indicator.title}</CardTitle>
+              <Icon className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{indicator.value}</div>
+              <p className="text-xs text-muted-foreground">{indicator.description}</p>
+            </CardContent>
+          </Card>
+        );
+      })}
+    </>
+  );
+}

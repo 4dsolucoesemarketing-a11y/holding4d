@@ -1,0 +1,53 @@
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { DollarSign, TrendingUp, Wallet } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+type SummaryCardsProps = {
+  totalValue: number;
+  monthlyChange: number;
+  accumulatedProfit: number;
+};
+
+export default function SummaryCards({ totalValue, monthlyChange, accumulatedProfit }: SummaryCardsProps) {
+  const formatCurrency = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+
+  const isPositive = monthlyChange >= 0;
+
+  return (
+    <div className="grid gap-4 md:grid-cols-3">
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">Patrimônio Total</CardTitle>
+          <Wallet className="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold">{formatCurrency(totalValue)}</div>
+          <p className="text-xs text-muted-foreground">Lucro acumulado: {formatCurrency(accumulatedProfit)}</p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">Variação Mensal</CardTitle>
+          <TrendingUp className="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <div className={cn('text-2xl font-bold', isPositive ? 'text-green-500' : 'text-red-500')}>
+            {isPositive ? '+' : ''}
+            {monthlyChange.toFixed(2)}%
+          </div>
+          <p className="text-xs text-muted-foreground">Em relação ao mês anterior</p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">Lucro do Mês</CardTitle>
+          <DollarSign className="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold">{formatCurrency(totalValue * (monthlyChange/100))}</div>
+          <p className="text-xs text-muted-foreground">Estimativa baseada na variação</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
