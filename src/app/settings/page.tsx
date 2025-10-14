@@ -71,12 +71,13 @@ function CrudTable<T extends GenericAsset>({
   const handleAddItem = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!firestore) return;
-    const formData = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
     const newItem: any = { createdAt: serverTimestamp() };
     formFields.forEach(field => {
       let value: any = formData.get(field.name as string);
       if (field.type === 'number') {
-        value = parseFloat(value) || 0;
+        value = parseFloat(value.replace(',', '.')) || 0;
       }
       newItem[field.name] = value;
     });
@@ -84,7 +85,7 @@ function CrudTable<T extends GenericAsset>({
     try {
       await addDoc(collection(firestore, collectionName), newItem);
       toast({ title: "Sucesso!", description: `${title} adicionado.` });
-      e.currentTarget.reset();
+      form.reset();
     } catch (error: any) {
       toast({ variant: 'destructive', title: "Erro!", description: error.message });
     }
@@ -115,6 +116,13 @@ function CrudTable<T extends GenericAsset>({
     try {
       const docRef = doc(firestore, collectionName, editingId);
       const { id, ...dataToUpdate } = editedItem;
+      // Ensure numeric values are stored as numbers
+      const numericFields = formFields.filter(f => f.type === 'number').map(f => f.name);
+      for(const key in dataToUpdate) {
+        if(numericFields.includes(key as keyof T) && typeof dataToUpdate[key] === 'string') {
+          dataToUpdate[key] = parseFloat((dataToUpdate[key] as string).replace(',', '.')) || 0;
+        }
+      }
       await updateDoc(docRef, dataToUpdate);
       toast({ title: "Sucesso!", description: `${title} atualizado.` });
       setEditingId(null);
@@ -127,7 +135,7 @@ function CrudTable<T extends GenericAsset>({
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>, field: keyof T) => {
     if (!editedItem) return;
     const { value } = e.target;
-    setEditedItem({ ...editedItem, [field]: formFields.find(f => f.name === field)?.type === 'number' ? parseFloat(value) : value });
+    setEditedItem({ ...editedItem, [field]: formFields.find(f => f.name === field)?.type === 'number' ? parseFloat(value.replace(',', '.')) : value });
   };
   
   const handleSelectChange = (value: string, field: keyof T) => {
@@ -157,7 +165,7 @@ function CrudTable<T extends GenericAsset>({
                        </SelectContent>
                      </Select>
                   ) : (
-                    <Input id={field.name as string} name={field.name as string} type={field.type} placeholder={field.placeholder} required />
+                    <Input id={field.name as string} name={field.name as string} type={field.type} placeholder={field.placeholder} required step={field.type === 'number' ? '0.01' : undefined} />
                   )}
                 </div>
               ))}
@@ -338,3 +346,5 @@ export default function SettingsPage() {
     </SidebarProvider>
   );
 }
+
+    
