@@ -70,8 +70,8 @@ export default function SmartIndicators({ portfolio }: SmartIndicatorsProps) {
         return (
           <Card 
             key={indicator.title} 
-            className="group relative overflow-hidden bg-card/80 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-[var(--glow-color)]"
-            style={{ '--glow-color': indicator.glowColor } as React.CSSProperties}
+            className="group relative overflow-hidden bg-card/80 backdrop-blur-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:border-[var(--glow-color)]"
+            style={{ '--glow-color': indicator.glowColor, 'boxShadow': '0 0 15px -5px var(--glow-color)' } as React.CSSProperties}
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">{indicator.title}</CardTitle>
