@@ -14,8 +14,9 @@ import { useDashboard } from './layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Carousel, CarouselApi, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
-function Dashboard() {
+function DashboardPage() {
   const { metrics, loading } = useDashboard();
   const [api, setApi] = useState<CarouselApi>()
   const [current, setCurrent] = useState(0)
@@ -128,7 +129,7 @@ function Dashboard() {
 export default function Home() {
   return (
     <ClientOnly>
-      <Dashboard />
+      <DashboardPage />
     </ClientOnly>
   );
 }

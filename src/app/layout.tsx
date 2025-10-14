@@ -20,16 +20,15 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { FirestoreAtivo, FirestoreEntrada, FirestoreSaida } from '@/lib/data';
-import { createContext, useContext } from 'react';
+import { createContext, useContext, ReactNode } from 'react';
 import type { PatrimonioMetrics } from '@/hooks/use-patrimonio';
 import DashboardHeader from '@/components/dashboard/header';
-import { usePatrimonio } from '@/hooks/use-patrimonio';
 import SidebarResumoMensal from '@/components/dashboard/sidebar-resumo-mensal';
+import { usePatrimonio } from '@/hooks/use-patrimonio';
 
 type DashboardContextType = {
     metrics: PatrimonioMetrics;
     loading: boolean;
-    forceRecalculate: () => void;
     entradas: FirestoreEntrada[] | null;
     saidas: FirestoreSaida[] | null;
     ativos: FirestoreAtivo[] | null;
@@ -47,7 +46,7 @@ export function useDashboard() {
 
 function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { metrics, loading, forceRecalculate, entradas, saidas, ativos } = usePatrimonio();
+  const { metrics, loading, entradas, saidas, ativos } = usePatrimonio();
   
   return (
     <SidebarProvider>
@@ -80,7 +79,7 @@ function DashboardLayout({ children }: { children: React.ReactNode }) {
         </SidebarFooter>
       </Sidebar>
       <main className="flex-1 flex flex-col">
-        <DashboardContext.Provider value={{ metrics, loading, forceRecalculate, entradas, saidas, ativos }}>
+        <DashboardContext.Provider value={{ metrics, loading, entradas, saidas, ativos }}>
            <DashboardHeader totalValue={metrics.totalPatrimonial} monthlyChange={metrics.rentabilidadeMensal} loading={loading} />
            {children}
         </DashboardContext.Provider>

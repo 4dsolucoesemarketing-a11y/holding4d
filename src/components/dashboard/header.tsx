@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Bell, LogOut, Settings, User as UserIcon, Loader2 } from 'lucide-react';
+import { Bell, LogOut, Settings, User as UserIcon, Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
