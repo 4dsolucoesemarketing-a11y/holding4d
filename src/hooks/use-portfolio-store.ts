@@ -1,11 +1,12 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import type { Asset } from '@/lib/data';
-import { initialAssets } from '@/lib/data';
+import type { Asset, PortfolioHistory } from '@/lib/data';
+import { initialAssets, initialHistory as defaultInitialHistory } from '@/lib/data';
 
 interface PortfolioState {
   assets: Asset[];
   monthlySalary: number;
+  initialHistory: PortfolioHistory[];
   addAsset: (asset: Asset) => void;
   updateAsset: (asset: Asset) => void;
   deleteAsset: (assetId: string) => void;
@@ -18,6 +19,7 @@ export const usePortfolioStore = create<PortfolioState>()(
     (set) => ({
       assets: initialAssets,
       monthlySalary: 25000,
+      initialHistory: defaultInitialHistory,
       addAsset: (asset) => set((state) => ({ assets: [...state.assets, asset] })),
       updateAsset: (asset) =>
         set((state) => ({
@@ -28,7 +30,7 @@ export const usePortfolioStore = create<PortfolioState>()(
           assets: state.assets.filter((a) => a.id !== assetId),
         })),
       updateMonthlySalary: (salary) => set({ monthlySalary: salary }),
-      reset: () => set({ assets: initialAssets, monthlySalary: 25000 }),
+      reset: () => set({ assets: initialAssets, monthlySalary: 25000, initialHistory: defaultInitialHistory }),
     }),
     {
       name: 'portfolio-storage', // name of the item in the storage (must be unique)

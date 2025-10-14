@@ -2,16 +2,9 @@
 "use client";
 
 import {
-  Activity,
-  Banknote,
-  BookOpen,
-  Box,
-  Landmark,
   LayoutDashboard,
   Settings,
-  Wallet,
 } from 'lucide-react';
-import { initialHistory } from '@/lib/data';
 import {
   Sidebar,
   SidebarContent,
@@ -36,7 +29,7 @@ import { usePortfolioStore } from '@/hooks/use-portfolio-store';
 import ClientOnly from '@/components/client-only';
 
 export default function Home() {
-  const { assets } = usePortfolioStore();
+  const { assets, initialHistory } = usePortfolioStore();
 
   const portfolioData = useMemo(() => {
     const total = assets.reduce((sum, asset) => sum + asset.value, 0);
@@ -57,7 +50,7 @@ export default function Home() {
       categorias,
       historico: initialHistory.map(h => ({ data: h.date, valor: h.value })) // Remap keys for the chart
     };
-  }, [assets]);
+  }, [assets, initialHistory]);
 
   const { total, variacaoMensal, lucroAcumulado, historico } = portfolioData;
 
@@ -68,14 +61,14 @@ export default function Home() {
     { name: 'Caixa', iconName: 'Banknote', value: portfolioData.categorias['Caixa'] || 0, variation: 0.0 },
     { name: 'Produtos', iconName: 'Box', value: portfolioData.categorias['Produtos'] || 0, variation: -2.0 },
     { name: 'Infoprodutos', iconName: 'BookOpen', value: portfolioData.categorias['Infoprodutos'] || 0, variation: 12.0 },
-  ].map(cat => ({...cat, percentage: total > 0 ? (cat.value / total) * 100 : 0})), [total, portfolioData.categorias]);
+  ].map(cat => ({...cat, name: cat.name, value: cat.value, percentage: total > 0 ? (cat.value / total) * 100 : 0})), [total, portfolioData.categorias]);
 
 
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon" side="left">
         <SidebarHeader className="items-center justify-center text-lg font-semibold tracking-tighter text-primary group-data-[collapsible=icon]:hidden">
-          Meu Patrimônio
+          HOLDING 4D
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>

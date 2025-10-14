@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'Gestor de Patrimônio',
+  title: 'HOLDING 4D',
   description: 'Seu terminal financeiro pessoal.',
 };
 

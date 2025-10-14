@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import React, { useState } from "react";
 import {
   LayoutDashboard,
   Settings,
@@ -154,7 +154,7 @@ export default function SettingsPage() {
     <SidebarProvider>
       <Sidebar collapsible="icon" side="left">
         <SidebarHeader className="items-center justify-center text-lg font-semibold tracking-tighter text-primary group-data-[collapsible=icon]:hidden">
-          Meu Patrimônio
+          HOLDING 4D
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
