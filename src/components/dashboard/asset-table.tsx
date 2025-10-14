@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -43,7 +44,7 @@ export default function AssetTable({ assets }: AssetTableProps) {
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
   return (
-    <Card className="transition-all hover:shadow-lg">
+    <Card className="transition-all hover:scale-[1.01] hover:shadow-lg">
       <CardHeader>
         <CardTitle>Painel de Ativos</CardTitle>
         <CardDescription>Visão detalhada por categoria de ativo.</CardDescription>

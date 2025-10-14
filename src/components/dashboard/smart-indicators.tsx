@@ -1,3 +1,4 @@
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Droplets, Target, Shield, Gauge } from 'lucide-react';
 import { usePortfolioStore } from '@/hooks/use-portfolio-store';

@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -108,10 +109,10 @@ export default function Home() {
             <SummaryCards totalValue={total} monthlyChange={variacaoMensal} accumulatedProfit={lucroAcumulado} />
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-              <div className="col-span-full lg:col-span-4 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-105 hover:shadow-lg">
+              <div className="col-span-full lg:col-span-4 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
                 <PortfolioEvolutionChart data={historico} />
               </div>
-              <div className="col-span-full lg:col-span-3 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-105 hover:shadow-lg">
+              <div className="col-span-full lg:col-span-3 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
                 <PortfolioCompositionChart data={assetCategories} />
               </div>
             </div>
