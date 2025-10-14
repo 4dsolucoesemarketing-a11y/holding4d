@@ -29,22 +29,22 @@ import ClientOnly from '@/components/client-only';
 import { usePatrimonio } from '@/hooks/use-patrimonio';
 import EntradasSaidasChart from '@/components/dashboard/entradas-saidas-chart';
 import LiquidezGauge from '@/components/dashboard/liquidez-gauge';
-import AiInsights from '@/components/dashboard/ai-insights';
+import LancamentoRapido from '@/components/dashboard/lancamento-rapido';
 import { useMemo } from 'react';
 
 export default function Home() {
   const { metrics, loading, forceRecalculate } = usePatrimonio();
 
   const assetCategoriesForTable = useMemo(() => {
+    if (!metrics.distribution || !metrics.distribution.categories) return [];
     return Object.entries(metrics.distribution.categories).map(([name, value]) => ({
       name,
       value,
       percentage: metrics.totalPatrimonial > 0 ? (value / metrics.totalPatrimonial) * 100 : 0,
-      // Placeholder values, adjust as needed
       iconName: 'Box', 
       variation: 0
     }));
-  }, [metrics.distribution.categories, metrics.totalPatrimonial]);
+  }, [metrics.distribution, metrics.totalPatrimonial]);
 
   return (
     <SidebarProvider>
@@ -72,8 +72,8 @@ export default function Home() {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter className="p-2">
-            <AiInsights metrics={metrics} />
+        <SidebarFooter className="p-2 group-data-[collapsible=icon]:hidden">
+            <LancamentoRapido />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
