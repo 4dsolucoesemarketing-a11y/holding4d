@@ -29,7 +29,6 @@ import AssetTable from '@/components/dashboard/asset-table';
 import PortfolioCompositionChart from '@/components/dashboard/portfolio-composition-chart';
 import PortfolioEvolutionChart from '@/components/dashboard/portfolio-evolution-chart';
 import SmartIndicators from '@/components/dashboard/smart-indicators';
-import AiInsights from '@/components/dashboard/ai-insights';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useMemo } from 'react';
@@ -99,14 +98,14 @@ export default function Home() {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="p-2">
-            <AiInsights />
+            {/* AI Insights Removed */}
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <ClientOnly>
           <DashboardHeader totalValue={total} monthlyChange={variacaoMensal} />
           <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-            <SummaryCards totalValue={total} monthlyChange={variacaoMensal} accumulatedProfit={lucroAcumulado} />
+            <SummaryCards accumulatedProfit={lucroAcumulado} />
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
               <div className="col-span-full lg:col-span-4 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">

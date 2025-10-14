@@ -1,80 +1,89 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DollarSign, TrendingUp, Wallet } from 'lucide-react';
+import { DollarSign, TrendingUp, Wallet, ArrowUp, ArrowDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { usePortfolioStore } from '@/hooks/use-portfolio-store';
+import { useMemo } from 'react';
 
 type SummaryCardsProps = {
-  totalValue: number;
-  monthlyChange: number;
   accumulatedProfit: number;
 };
 
-export default function SummaryCards({ totalValue, monthlyChange, accumulatedProfit }: SummaryCardsProps) {
-  const { monthlySalary } = usePortfolioStore();
+export default function SummaryCards({ accumulatedProfit }: SummaryCardsProps) {
+  const { assets, monthlySalary } = usePortfolioStore();
+
+  const { totalValue, monthlyChange, monthlyProfit } = useMemo(() => {
+    const total = assets.reduce((sum, asset) => sum + asset.value, 0);
+    // Dummy monthly change for now
+    const change = 4.2; 
+    const profit = total * (change / 100);
+    return {
+      totalValue: total,
+      monthlyChange: change,
+      monthlyProfit: profit,
+    };
+  }, [assets]);
+
   const formatCurrency = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
   const isPositive = monthlyChange >= 0;
 
+  const summaryData = [
+    {
+      title: 'Patrimônio Total',
+      value: formatCurrency(totalValue),
+      icon: Wallet,
+      description: `Lucro acumulado: ${formatCurrency(accumulatedProfit)}`,
+      glowColor: 'hsl(var(--primary))'
+    },
+    {
+      title: 'Renda Mensal',
+      value: formatCurrency(monthlySalary),
+      icon: DollarSign,
+      description: 'Sua renda principal declarada',
+      glowColor: 'hsl(var(--chart-4))'
+    },
+    {
+      title: 'Variação Mensal',
+      value: `${isPositive ? '+' : ''}${monthlyChange.toFixed(2)}%`,
+      icon: isPositive ? ArrowUp : ArrowDown,
+      description: 'Em relação ao mês anterior',
+      isPercentage: true,
+      isPositive: isPositive,
+      glowColor: isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'
+    },
+    {
+      title: 'Lucro do Mês',
+      value: formatCurrency(monthlyProfit),
+      icon: TrendingUp,
+      description: 'Estimativa baseada na variação',
+      isCurrency: true,
+      isPositive: isPositive,
+      glowColor: isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'
+    },
+  ];
+
   return (
-    <div className="grid gap-4 md:grid-cols-4">
-      <Card className="transition-all hover:scale-105 hover:shadow-lg">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Patrimônio Total</CardTitle>
-          <Wallet className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold break-words">{formatCurrency(totalValue)}</div>
-          <p className="text-xs text-muted-foreground break-words">Lucro acumulado: {formatCurrency(accumulatedProfit)}</p>
-        </CardContent>
-      </Card>
-      <Card className="transition-all hover:scale-105 hover:shadow-lg">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Renda Mensal</CardTitle>
-          <DollarSign className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold break-words">{formatCurrency(monthlySalary)}</div>
-          <p className="text-xs text-muted-foreground break-words">Sua renda principal declarada</p>
-        </CardContent>
-      </Card>
-      <Card className="transition-all hover:scale-105 hover:shadow-lg">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Variação Mensal</CardTitle>
-          <TrendingUp className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div
-            className={cn(
-              'text-2xl font-bold break-words',
-              isPositive ? 'text-[hsl(var(--neon-green))]' : 'text-[hsl(var(--neon-red))]'
-            )}
-            style={{ textShadow: `0 0 8px ${isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'}` }}
-          >
-            {isPositive ? '+' : ''}
-            {monthlyChange.toFixed(2)}%
-          </div>
-          <p className="text-xs text-muted-foreground">Em relação ao mês anterior</p>
-        </CardContent>
-      </Card>
-      <Card className="transition-all hover:scale-105 hover:shadow-lg">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Lucro do Mês</CardTitle>
-          <DollarSign className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div
-            className={cn(
-              'text-2xl font-bold break-words',
-              isPositive ? 'text-[hsl(var(--neon-green))]' : 'text-[hsl(var(--neon-red))]'
-            )}
-            style={{ textShadow: `0 0 8px ${isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'}` }}
-          >
-            {formatCurrency(totalValue * (monthlyChange/100))}
-          </div>
-          <p className="text-xs text-muted-foreground">Estimativa baseada na variação</p>
-        </CardContent>
-      </Card>
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      {summaryData.map((item, index) => (
+        <Card
+          key={index}
+          className="group relative overflow-hidden bg-card/80 backdrop-blur-sm transition-all duration-300 hover:bg-card hover:scale-[1.03] hover:shadow-2xl"
+          style={{ '--glow-color': item.glowColor } as React.CSSProperties}
+        >
+          <div className="absolute -top-1 -left-1 h-2 w-1/3 bg-gradient-to-r from-transparent to-[var(--glow-color)] opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:animate-[glow_2s_ease-in-out_infinite]" />
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">{item.title}</CardTitle>
+            <item.icon className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className={cn('text-2xl font-bold break-words', (item.isPercentage || item.isCurrency) && (item.isPositive ? 'text-[hsl(var(--neon-green))]' : 'text-[hsl(var(--neon-red))]'))}>
+                {item.value}
+            </div>
+            <p className="text-xs text-muted-foreground break-words">{item.description}</p>
+          </CardContent>
+        </Card>
+      ))}
     </div>
   );
 }

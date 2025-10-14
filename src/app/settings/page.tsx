@@ -27,7 +27,6 @@ import {
   SidebarProvider,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import AiInsights from "@/components/dashboard/ai-insights";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,6 +50,12 @@ function SalaryCard() {
       description: "Sua renda mensal foi atualizada com sucesso.",
     });
   };
+  
+  // Sync local state with store value
+  useState(() => {
+    setSalary(monthlySalary);
+  }, [monthlySalary]);
+
 
   return (
     <Card>
@@ -172,7 +177,7 @@ export default function SettingsPage() {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="p-2">
-            <AiInsights />
+            {/* AI Insights Removed */}
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
