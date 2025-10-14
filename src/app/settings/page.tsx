@@ -94,8 +94,8 @@ export default function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid md:grid-cols-3 gap-6">
-                <div className="md:col-span-1">
+              <div className="grid lg:grid-cols-5 gap-6">
+                <div className="lg:col-span-2">
                   <h3 className="text-lg font-semibold mb-4 text-primary">Adicionar Novo Ativo</h3>
                   <form className="space-y-4" onSubmit={handleAddAsset}>
                     <div>
@@ -136,7 +136,7 @@ export default function SettingsPage() {
                     </Button>
                   </form>
                 </div>
-                <div className="md:col-span-2">
+                <div className="lg:col-span-3">
                   <div className="flex justify-between items-center mb-4">
                     <h3 className="text-lg font-semibold text-primary">Tabela de Ativos</h3>
                     <div className="flex gap-2">
