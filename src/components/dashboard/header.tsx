@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Bell, LogOut, Settings, User as UserIcon } from 'lucide-react';
+import { Bell, LogOut, Settings, User as UserIcon, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -16,13 +16,15 @@ import { user } from '@/lib/data';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { cn } from '@/lib/utils';
 import { SidebarTrigger } from '../ui/sidebar';
+import { Skeleton } from '../ui/skeleton';
 
 type DashboardHeaderProps = {
   totalValue?: number;
   monthlyChange?: number;
+  loading?: boolean;
 };
 
-export default function DashboardHeader({ totalValue = 0, monthlyChange = 0 }: DashboardHeaderProps) {
+export default function DashboardHeader({ totalValue = 0, monthlyChange = 0, loading = false }: DashboardHeaderProps) {
   const formattedValue = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(totalValue);
   const isPositive = monthlyChange >= 0;
 
@@ -31,19 +33,34 @@ export default function DashboardHeader({ totalValue = 0, monthlyChange = 0 }: D
       <SidebarTrigger className="md:hidden"/>
       <div className="flex items-center gap-2 font-mono text-sm tracking-tighter">
         <span className="font-semibold text-primary">HOLDING 4D</span>
-        <span className="text-foreground/80">{formattedValue}</span>
-        <span
-          className={cn(
-            'font-semibold',
-            isPositive ? 'text-[hsl(var(--neon-green))]' : 'text-[hsl(var(--neon-red))]'
-          )}
-          style={{ textShadow: `0 0 8px ${isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'}` }}
-        >
-          {isPositive ? '▲' : '▼'} {monthlyChange.toFixed(2)}%
-        </span>
+        {loading ? (
+           <div className="flex items-center gap-2">
+             <Skeleton className="h-4 w-24" />
+             <Skeleton className="h-4 w-12" />
+           </div>
+        ) : (
+          <>
+            <span className="text-foreground/80">{formattedValue}</span>
+            <span
+              className={cn(
+                'font-semibold',
+                isPositive ? 'text-[hsl(var(--neon-green))]' : 'text-[hsl(var(--neon-red))]'
+              )}
+              style={{ textShadow: `0 0 8px ${isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'}` }}
+            >
+              {isPositive ? '▲' : '▼'} {monthlyChange.toFixed(2)}%
+            </span>
+          </>
+        )}
       </div>
 
       <div className="ml-auto flex items-center gap-2">
+         {loading && (
+          <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Calculando...</span>
+          </div>
+        )}
         <Button variant="ghost" size="icon" className="rounded-full">
           <Bell className="h-5 w-5" />
           <span className="sr-only">Toggle notifications</span>

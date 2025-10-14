@@ -20,10 +20,11 @@ import {
 import LancamentoRapido from '@/components/dashboard/lancamento-rapido';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FirestoreAtivo, FirestoreEntrada, FirestoreSaida } from '@/lib/data';
+import type { FirestoreAtivo, FirestoreEntrada, FirestoreSaida } from '@/lib/data';
 import { createContext, useContext } from 'react';
 import type { PatrimonioMetrics } from '@/hooks/use-patrimonio';
 import DashboardHeader from '@/components/dashboard/header';
+import { usePatrimonio } from '@/hooks/use-patrimonio';
 
 type DashboardContextType = {
     metrics: PatrimonioMetrics;
@@ -46,6 +47,7 @@ export function useDashboard() {
 
 function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { metrics, loading, forceRecalculate, entradas, saidas, ativos } = usePatrimonio();
   
   return (
     <SidebarProvider>
@@ -78,7 +80,10 @@ function DashboardLayout({ children }: { children: React.ReactNode }) {
         </SidebarFooter>
       </Sidebar>
       <main className="flex-1 flex flex-col">
-        {children}
+        <DashboardContext.Provider value={{ metrics, loading, forceRecalculate, entradas, saidas, ativos }}>
+           <DashboardHeader totalValue={metrics.totalPatrimonial} monthlyChange={metrics.rentabilidadeMensal} loading={loading} />
+           {children}
+        </DashboardContext.Provider>
       </main>
     </SidebarProvider>
   );

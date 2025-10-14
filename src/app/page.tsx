@@ -8,16 +8,12 @@ import SmartIndicators from '@/components/dashboard/smart-indicators';
 import EntradasSaidasChart from '@/components/dashboard/entradas-saidas-chart';
 import LiquidezGauge from '@/components/dashboard/liquidez-gauge';
 import { useMemo } from 'react';
-import { usePatrimonio } from '@/hooks/use-patrimonio';
 import ClientOnly from '@/components/client-only';
-import { DashboardContext } from './layout';
-import DashboardHeader from '@/components/dashboard/header';
-import { usePathname } from 'next/navigation';
+import { useDashboard } from './layout';
 import { Skeleton } from '@/components/ui/skeleton';
 
 function Dashboard() {
-  const { metrics, loading, forceRecalculate } = usePatrimonio();
-  const pathname = usePathname();
+  const { metrics, loading } = useDashboard();
 
   const assetCategoriesForTable = useMemo(() => {
     if (!metrics.distribution || !metrics.distribution.categories) return [];
@@ -31,22 +27,14 @@ function Dashboard() {
   }, [metrics.distribution, metrics.totalPatrimonial]);
 
   return (
-    <DashboardContext.Provider value={{ metrics, loading, forceRecalculate, entradas: null, saidas: null, ativos: null }}>
-        <DashboardHeader totalValue={metrics.totalPatrimonial} monthlyChange={metrics.rentabilidadeMensal} />
         <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
             <div className="flex justify-between items-center">
                 <h2 className="text-3xl font-bold tracking-tight text-foreground">
-                    {pathname === '/' ? 'Dashboard 4D' : 'Configurações'}
+                    Dashboard 4D
                 </h2>
-                {loading && (
-                    <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                        <Skeleton className="h-4 w-4 animate-spin rounded-full" />
-                        <span>Calculando...</span>
-                    </div>
-                )}
             </div>
 
-            {loading && metrics.totalPatrimonial === 0 ? (
+            {loading ? (
                 <div className="space-y-4">
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
                         {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-[105px] w-full" />)}
@@ -93,7 +81,6 @@ function Dashboard() {
             </>
             )}
         </div>
-    </DashboardContext.Provider>
   );
 }
 

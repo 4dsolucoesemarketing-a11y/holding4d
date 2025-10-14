@@ -1,8 +1,7 @@
 
 "use client";
 
-import Link from "next/link";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   PlusCircle,
   Trash2,
@@ -22,10 +21,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "firebase/firestore";
-import { useCollection, useFirestore } from "@/firebase";
+import { useFirestore } from "@/firebase";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FirestoreAtivo, FirestoreEntrada, FirestoreSaida } from "@/lib/data";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useDashboard } from "../layout";
 
 
 type GenericAsset = {
@@ -237,11 +237,8 @@ function CrudTable<T extends GenericAsset>({
 
 
 export default function SettingsPage() {
-  const firestore = useFirestore();
-  const { data: entradas, loading: loadingEntradas } = useCollection<FirestoreEntrada>(firestore ? collection(firestore, 'entradas') : null);
-  const { data: saidas, loading: loadingSaidas } = useCollection<FirestoreSaida>(firestore ? collection(firestore, 'saidas') : null);
-  const { data: ativos, loading: loadingAtivos } = useCollection<FirestoreAtivo>(firestore ? collection(firestore, 'ativos') : null);
-
+  const { entradas, saidas, ativos, loading } = useDashboard();
+  
   const commonFields = [
     { name: 'nome', label: 'Nome', type: 'text', placeholder: 'Ex: Salário' },
     { name: 'valor', label: 'Valor (R$)', type: 'number', placeholder: '1000.00' },
@@ -254,15 +251,10 @@ export default function SettingsPage() {
     { name: 'valor', label: 'Valor (R$)', type: 'number', placeholder: '15000.00' },
     { name: 'data', label: 'Data de Aquisição', type: 'date', placeholder: '' }
   ];
-  
-  const loading = loadingEntradas || loadingSaidas || loadingAtivos;
 
   return (
-    <>
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-         <h1 className="text-xl font-semibold">Configurações</h1>
-      </header>
-      <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+    <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+        <h1 className="text-xl font-semibold px-2">Configurações</h1>
         <Card className="bg-card/80">
           <CardHeader>
             <CardTitle>⚙️ Centro de Controle Patrimonial</CardTitle>
@@ -316,8 +308,6 @@ export default function SettingsPage() {
             </Tabs>}
           </CardContent>
         </Card>
-      </div>
-    </>
+    </div>
   );
 }
-
