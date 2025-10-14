@@ -43,9 +43,8 @@ export default function Home() {
     }, {} as Record<string, number>);
 
     // Find the latest history entry to determine monthly change
-    const latestHistory = initialHistory[initialHistory.length - 1]?.value || 0;
-    const previousHistory = initialHistory[initialHistory.length - 2]?.value || 0;
-    const monthlyChange = previousHistory > 0 ? ((latestHistory - previousHistory) / previousHistory) * 100 : 0;
+    const startOfMonthValue = initialHistory[initialHistory.length - 1]?.value || total;
+    const monthlyChange = startOfMonthValue > 0 ? ((total - startOfMonthValue) / startOfMonthValue) * 100 : 0;
   
     return {
       assets,

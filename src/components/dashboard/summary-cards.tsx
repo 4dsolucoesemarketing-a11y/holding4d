@@ -10,20 +10,19 @@ type SummaryCardsProps = {
 };
 
 export default function SummaryCards({ accumulatedProfit }: SummaryCardsProps) {
-  const { assets, monthlySalary, initialHistory, monthlyProfit } = usePortfolioStore();
+  const { assets, monthlySalary, initialHistory } = usePortfolioStore();
 
-  const { totalValue, monthlyChange } = useMemo(() => {
+  const { totalValue, monthlyChange, monthlyProfit } = useMemo(() => {
     const total = assets.reduce((sum, asset) => sum + asset.value, 0);
+    const startOfMonthValue = initialHistory[initialHistory.length - 1]?.value || total;
 
-    const lastMonthValue = initialHistory[initialHistory.length - 1]?.value || 0;
-    const secondLastMonthValue = initialHistory[initialHistory.length - 2]?.value || 0;
-
-    const profit = lastMonthValue - secondLastMonthValue;
-    const change = secondLastMonthValue > 0 ? (profit / secondLastMonthValue) * 100 : 0;
+    const profit = total - startOfMonthValue;
+    const change = startOfMonthValue > 0 ? (profit / startOfMonthValue) * 100 : 0;
     
     return {
       totalValue: total,
       monthlyChange: change,
+      monthlyProfit: profit,
     };
   }, [assets, initialHistory]);
 
@@ -51,7 +50,7 @@ export default function SummaryCards({ accumulatedProfit }: SummaryCardsProps) {
       title: 'Variação Mensal',
       value: `${isPositive ? '+' : ''}${monthlyChange.toFixed(2)}%`,
       icon: isPositive ? ArrowUp : ArrowDown,
-      description: 'Em relação ao mês anterior',
+      description: 'Em relação ao início do mês',
       isPercentage: true,
       isPositive: isPositive,
       glowColor: isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'
@@ -60,7 +59,7 @@ export default function SummaryCards({ accumulatedProfit }: SummaryCardsProps) {
       title: 'Lucro do Mês',
       value: formatCurrency(monthlyProfit),
       icon: TrendingUp,
-      description: 'Baseado nas entradas e saídas',
+      description: 'Baseado na variação patrimonial',
       isCurrency: true,
       isPositive: isProfitPositive,
       glowColor: isProfitPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'
