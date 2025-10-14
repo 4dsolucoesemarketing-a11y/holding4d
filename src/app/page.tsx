@@ -55,7 +55,7 @@ export default function Home() {
       variacaoMensal: 4.2, // This will need to be calculated dynamically later
       lucroAcumulado: 52100, // This will need to be calculated dynamically later
       categorias,
-      historico: initialHistory
+      historico: initialHistory.map(h => ({ data: h.date, valor: h.value })) // Remap keys for the chart
     };
   }, [assets]);
 
