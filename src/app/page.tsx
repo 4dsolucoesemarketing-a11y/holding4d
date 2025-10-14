@@ -63,7 +63,7 @@ export default function Home() {
 
   const assetCategories = useMemo(() => [
     { name: 'Ações', iconName: 'Activity', value: portfolioData.categorias['ações'] || 0, variation: 8.1 },
-    { name: 'Criptomoedas', iconName: 'Wallet', value: portfolioData.categorias['cripto'] || 0, variation: 3.5 },
+    { name: 'Cripto', iconName: 'Wallet', value: portfolioData.categorias['cripto'] || 0, variation: 3.5 },
     { name: 'Imóveis', iconName: 'Landmark', value: portfolioData.categorias['imóveis'] || 0, variation: 0.2 },
     { name: 'Caixa', iconName: 'Banknote', value: portfolioData.categorias['caixa'] || 0, variation: 0.0 },
     { name: 'Produtos', iconName: 'Box', value: portfolioData.categorias['produtos'] || 0, variation: -2.0 },
@@ -116,7 +116,7 @@ export default function Home() {
               </div>
             </div>
             
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
               <SmartIndicators portfolio={portfolioData} />
             </div>
 

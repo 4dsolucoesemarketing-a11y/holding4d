@@ -13,6 +13,7 @@ import {
   Edit,
   Save,
   XCircle,
+  Wallet,
 } from "lucide-react";
 import {
   Sidebar,
@@ -35,6 +36,45 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { usePortfolioStore } from "@/hooks/use-portfolio-store";
 import type { Asset } from "@/lib/data";
 import ClientOnly from "@/components/client-only";
+
+function SalaryCard() {
+  const { monthlySalary, updateMonthlySalary } = usePortfolioStore();
+  const [salary, setSalary] = useState(monthlySalary);
+
+  const handleSave = () => {
+    updateMonthlySalary(salary);
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Renda Mensal</CardTitle>
+        <CardDescription>
+          Defina seu salário ou renda mensal principal.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div>
+          <Label htmlFor="salary">Salário (R$)</Label>
+          <Input 
+            id="salary" 
+            name="salary" 
+            type="number" 
+            step="100" 
+            placeholder="25000.00" 
+            value={salary}
+            onChange={(e) => setSalary(parseFloat(e.target.value) || 0)}
+          />
+        </div>
+        <Button onClick={handleSave} className="w-full">
+          <Wallet className="mr-2"/>
+          Salvar Renda
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
 
 export default function SettingsPage() {
   const { assets, addAsset, updateAsset, deleteAsset, reset } = usePortfolioStore();
@@ -102,7 +142,7 @@ export default function SettingsPage() {
     <SidebarProvider>
       <Sidebar collapsible="icon" side="left">
         <SidebarHeader className="items-center justify-center text-lg font-semibold tracking-tighter text-primary group-data-[collapsible=icon]:hidden">
-          4D:PULSE
+          HOLDING 4D
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
@@ -139,49 +179,56 @@ export default function SettingsPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid lg:grid-cols-5 gap-6">
-                  <div className="lg:col-span-2">
-                    <h3 className="text-lg font-semibold mb-4 text-primary">Adicionar Novo Ativo</h3>
-                    <form className="space-y-4" onSubmit={handleAddAsset}>
-                      <div>
-                        <Label htmlFor="name">Nome do Ativo</Label>
-                        <Input id="name" name="name" placeholder="Ex: Ações Apple" required />
-                      </div>
-                      <div>
-                        <Label htmlFor="category">Categoria</Label>
-                        <Select name="category" required>
-                          <SelectTrigger id="category">
-                            <SelectValue placeholder="Selecione a categoria" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Ações">Ações</SelectItem>
-                            <SelectItem value="Cripto">Cripto</SelectItem>
-                            <SelectItem value="Imóveis">Imóveis</SelectItem>
-                            <SelectItem value="Produtos">Produtos</SelectItem>
-                            <SelectItem value="Infoprodutos">Infoprodutos</SelectItem>
-                            <SelectItem value="Caixa">Caixa</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label htmlFor="value">Valor (R$)</Label>
-                        <Input id="value" name="value" type="number" step="0.01" placeholder="15000.00" required />
-                      </div>
-                      <div>
-                        <Label htmlFor="date">Data de Aquisição</Label>
-                        <Input id="date" name="date" type="date" required />
-                      </div>
-                      <div>
-                        <Label htmlFor="notes">Observações</Label>
-                        <Input id="notes" name="notes" placeholder="Corretora, localização, etc." />
-                      </div>
-                      <Button type="submit" className="w-full">
-                        <PlusCircle className="mr-2"/>
-                        Adicionar Ativo
-                      </Button>
-                    </form>
+                <div className="grid lg:grid-cols-3 gap-6">
+                  <div className="lg:col-span-1 space-y-6">
+                    <SalaryCard />
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Adicionar Novo Ativo</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <form className="space-y-4" onSubmit={handleAddAsset}>
+                          <div>
+                            <Label htmlFor="name">Nome do Ativo</Label>
+                            <Input id="name" name="name" placeholder="Ex: Ações Apple" required />
+                          </div>
+                          <div>
+                            <Label htmlFor="category">Categoria</Label>
+                            <Select name="category" required>
+                              <SelectTrigger id="category">
+                                <SelectValue placeholder="Selecione a categoria" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Ações">Ações</SelectItem>
+                                <SelectItem value="Cripto">Cripto</SelectItem>
+                                <SelectItem value="Imóveis">Imóveis</SelectItem>
+                                <SelectItem value="Produtos">Produtos</SelectItem>
+                                <SelectItem value="Infoprodutos">Infoprodutos</SelectItem>
+                                <SelectItem value="Caixa">Caixa</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div>
+                            <Label htmlFor="value">Valor (R$)</Label>
+                            <Input id="value" name="value" type="number" step="0.01" placeholder="15000.00" required />
+                          </div>
+                          <div>
+                            <Label htmlFor="date">Data de Aquisição</Label>
+                            <Input id="date" name="date" type="date" required />
+                          </div>
+                          <div>
+                            <Label htmlFor="notes">Observações</Label>
+                            <Input id="notes" name="notes" placeholder="Corretora, localização, etc." />
+                          </div>
+                          <Button type="submit" className="w-full">
+                            <PlusCircle className="mr-2"/>
+                            Adicionar Ativo
+                          </Button>
+                        </form>
+                      </CardContent>
+                    </Card>
                   </div>
-                  <div className="lg:col-span-3">
+                  <div className="lg:col-span-2">
                     <div className="flex justify-between items-center mb-4">
                       <h3 className="text-lg font-semibold text-primary">Tabela de Ativos</h3>
                       <div className="flex gap-2">
