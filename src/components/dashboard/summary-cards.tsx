@@ -3,28 +3,16 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DollarSign, TrendingUp, Wallet, ArrowUp, ArrowDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { usePortfolioStore } from '@/hooks/use-portfolio-store';
-import { useMemo } from 'react';
 
 type SummaryCardsProps = {
+  totalValue: number;
+  monthlyChange: number;
+  monthlyProfit: number;
   accumulatedProfit: number;
 };
 
-export default function SummaryCards({ accumulatedProfit }: SummaryCardsProps) {
-  const { assets, monthlySalary, initialHistory } = usePortfolioStore();
-
-  const { totalValue, monthlyChange, monthlyProfit } = useMemo(() => {
-    const total = assets.reduce((sum, asset) => sum + asset.value, 0);
-    const startOfMonthValue = initialHistory[initialHistory.length - 1]?.value || total;
-
-    const profit = total - startOfMonthValue;
-    const change = startOfMonthValue > 0 ? (profit / startOfMonthValue) * 100 : 0;
-    
-    return {
-      totalValue: total,
-      monthlyChange: change,
-      monthlyProfit: profit,
-    };
-  }, [assets, initialHistory]);
+export default function SummaryCards({ totalValue, monthlyChange, monthlyProfit, accumulatedProfit }: SummaryCardsProps) {
+  const { monthlySalary } = usePortfolioStore();
 
   const formatCurrency = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 

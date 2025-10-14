@@ -43,20 +43,22 @@ export default function Home() {
     }, {} as Record<string, number>);
 
     // Find the latest history entry to determine monthly change
-    const startOfMonthValue = initialHistory[initialHistory.length - 1]?.value || total;
-    const monthlyChange = startOfMonthValue > 0 ? ((total - startOfMonthValue) / startOfMonthValue) * 100 : 0;
+    const startOfMonthValue = initialHistory.length > 0 ? initialHistory[initialHistory.length - 1].value : total;
+    const monthlyProfit = total - startOfMonthValue;
+    const monthlyChange = startOfMonthValue > 0 ? (monthlyProfit / startOfMonthValue) * 100 : 0;
   
     return {
       assets,
       total,
-      variacaoMensal: monthlyChange, 
+      monthlyChange: monthlyChange,
+      monthlyProfit: monthlyProfit,
       lucroAcumulado: 52100, // This will need to be calculated dynamically later
       categorias,
       historico: initialHistory.map(h => ({ date: h.date, value: h.value }))
     };
   }, [assets, initialHistory]);
 
-  const { total, variacaoMensal, lucroAcumulado, historico } = portfolioData;
+  const { total, monthlyChange, monthlyProfit, lucroAcumulado, historico } = portfolioData;
 
   const assetCategories = useMemo(() => {
     if (!total) return [];
@@ -103,9 +105,14 @@ export default function Home() {
       </Sidebar>
       <SidebarInset>
         <ClientOnly>
-          <DashboardHeader totalValue={total} monthlyChange={variacaoMensal} />
+          <DashboardHeader totalValue={total} monthlyChange={monthlyChange} />
           <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-            <SummaryCards accumulatedProfit={lucroAcumulado} />
+            <SummaryCards 
+              totalValue={total} 
+              monthlyChange={monthlyChange} 
+              monthlyProfit={monthlyProfit} 
+              accumulatedProfit={lucroAcumulado} 
+            />
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
               <div className="col-span-full lg:col-span-4 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
