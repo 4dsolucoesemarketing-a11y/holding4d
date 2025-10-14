@@ -1,11 +1,9 @@
 "use client";
 
-import React, { createContext, useContext, ReactNode, useMemo } from 'react';
+import React, { createContext, useContext, ReactNode } from 'react';
 import { FirebaseApp } from 'firebase/app';
 import { Auth } from 'firebase/auth';
 import { Firestore } from 'firebase/firestore';
-import { initializeFirebase } from '.';
-import ClientOnly from '@/components/client-only';
 
 interface FirebaseContextType {
   app: FirebaseApp | null;
@@ -19,22 +17,12 @@ const FirebaseContext = createContext<FirebaseContextType>({
   firestore: null,
 });
 
-export const FirebaseProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const firebaseServices = useMemo(() => {
-    // We check for window to ensure this only runs on the client
-    if (typeof window !== "undefined") {
-      return initializeFirebase();
-    }
-    return null;
-  }, []);
-
-  if (!firebaseServices) {
-    // Render nothing on the server, or a loading state
-    return <ClientOnly>{children}</ClientOnly>;
-  }
-
-  const { app, auth, firestore } = firebaseServices;
-
+export const FirebaseProvider: React.FC<{
+  children: ReactNode;
+  app: FirebaseApp | null;
+  auth: Auth | null;
+  firestore: Firestore | null;
+}> = ({ children, app, auth, firestore }) => {
   return (
     <FirebaseContext.Provider value={{ app, auth, firestore }}>
       {children}
