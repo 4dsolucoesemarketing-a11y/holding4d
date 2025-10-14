@@ -5,6 +5,7 @@ import { DollarSign, Bitcoin, Loader2, Globe } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { getFinancialData } from "@/ai/flows/get-financial-data";
 import { Skeleton } from "../ui/skeleton";
+import ClientOnly from "../client-only";
 
 type Quote = {
   name: string;
@@ -13,7 +14,7 @@ type Quote = {
   icon: React.ElementType;
 };
 
-export default function RealTimeQuotes() {
+function RealTimeQuotesContent() {
   const [quotes, setQuotes] = useState<Quote[]>([
     { name: "Bitcoin (USD)", ticker: "BTC/USD", price: null, icon: Bitcoin },
     { name: "Dólar (BRL)", ticker: "USD/BRL", price: null, icon: DollarSign },
@@ -87,4 +88,12 @@ export default function RealTimeQuotes() {
       </CardContent>
     </Card>
   );
+}
+
+export default function RealTimeQuotes() {
+    return (
+        <ClientOnly>
+            <RealTimeQuotesContent />
+        </ClientOnly>
+    )
 }

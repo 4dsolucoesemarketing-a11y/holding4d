@@ -5,7 +5,7 @@
  * - getFinancialData - A function that returns the price of a given ticker.
  */
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit/zod';
+import { z } from 'zod';
 import fetch from 'node-fetch';
 
 const API_KEY = process.env.GOOGLE_API_KEY;
