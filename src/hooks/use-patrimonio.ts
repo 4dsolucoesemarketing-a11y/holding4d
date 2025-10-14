@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useCollection } from '@/firebase/use-collection';
-import { collection } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { FirestoreAtivo, FirestoreEntrada, FirestoreSaida } from '@/lib/data';
 
@@ -42,15 +42,19 @@ export const usePatrimonio = () => {
   const firestore = useFirestore();
   const [metrics, setMetrics] = useState<PatrimonioMetrics>(initialState);
   const [loading, setLoading] = useState(true);
-  const [recalcTrigger, setRecalcTrigger] = useState(0);
 
-  const { data: entradas, loading: loadingEntradas } = useCollection<FirestoreEntrada>(firestore ? collection(firestore, 'entradas') : null);
-  const { data: saidas, loading: loadingSaidas } = useCollection<FirestoreSaida>(firestore ? collection(firestore, 'saidas') : null);
-  const { data: ativos, loading: loadingAtivos } = useCollection<FirestoreAtivo>(firestore ? collection(firestore, 'ativos') : null);
-  const { data: lucros, loading: loadingLucros } = useCollection<{ date: string, value: number }>(firestore ? collection(firestore, 'lucros') : null);
+  // Memoize collections to prevent re-renders
+  const entradasCollection = useMemo(() => firestore ? collection(firestore, 'entradas') : null, [firestore]);
+  const saidasCollection = useMemo(() => firestore ? collection(firestore, 'saidas') : null, [firestore]);
+  const ativosCollection = useMemo(() => firestore ? collection(firestore, 'ativos') : null, [firestore]);
+  const lucrosCollection = useMemo(() => firestore ? collection(firestore, 'lucros') : null, [firestore]);
+  
+  const { data: entradas, loading: loadingEntradas } = useCollection<FirestoreEntrada>(entradasCollection);
+  const { data: saidas, loading: loadingSaidas } = useCollection<FirestoreSaida>(saidasCollection);
+  const { data: ativos, loading: loadingAtivos } = useCollection<FirestoreAtivo>(ativosCollection);
+  const { data: lucros, loading: loadingLucros } = useCollection<{ date: string, value: number }>(lucrosCollection);
 
   const calculateMetrics = useCallback(() => {
-    
     if (!entradas || !saidas || !ativos || !lucros) {
         setMetrics(initialState);
         return;
@@ -58,32 +62,42 @@ export const usePatrimonio = () => {
 
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
+    const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
 
     const entradasMes = entradas.filter(e => {
         const date = new Date(e.data);
-        return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
+        return date >= firstDayOfMonth;
     });
 
     const saidasMes = saidas.filter(s => {
         const date = new Date(s.data);
-        return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
+        return date >= firstDayOfMonth;
     });
 
     const totalEntradas = entradasMes.reduce((acc, e) => acc + e.valor, 0);
     const totalSaidas = saidasMes.reduce((acc, s) => acc + s.valor, 0);
+    const lucroMes = totalEntradas - totalSaidas;
+
     const totalAtivos = ativos.reduce((acc, a) => acc + a.valor, 0);
     const caixaEmAtivos = ativos.find(a => a.categoria === 'Caixa')?.valor || 0;
 
-    const lucroMes = totalEntradas - totalSaidas;
-
-    const lastMonth = new Date();
-    lastMonth.setMonth(lastMonth.getMonth() - 1);
-    
-    const totalPatrimonialMesPassado = totalAtivos - lucroMes;
     const totalPatrimonial = totalAtivos; 
+    
+    // Find the last available profit record to determine the previous month's total assets
+    const sortedLucros = [...lucros].sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    const ultimoLucro = sortedLucros[0]?.value || 0;
+    
+    // If we have history, last month's total is current total minus this month's profit.
+    // If not, we assume the profit is the growth.
+    const totalPatrimonialMesPassado = totalPatrimonial - lucroMes;
 
-    const rentabilidadeMensal = totalPatrimonialMesPassado > 0 ? ((totalPatrimonial - totalPatrimonialMesPassado) / totalPatrimonialMesPassado) * 100 : (totalPatrimonial > 0 ? 100 : 0);
+    const rentabilidadeMensal = totalPatrimonialMesPassado > 0 
+        ? ((totalPatrimonial - totalPatrimonialMesPassado) / totalPatrimonialMesPassado) * 100 
+        : (totalPatrimonial > 0 ? 100 : 0);
+
     const margemLucro = totalEntradas > 0 ? (lucroMes / totalEntradas) * 100 : 0;
+    
+    // Liquidez: Apenas o que é "Caixa"
     const liquidezPatrimonial = totalPatrimonial > 0 ? (caixaEmAtivos / totalPatrimonial) * 100 : 0;
 
     const distribution = ativos.reduce((acc, a) => {
@@ -129,11 +143,13 @@ export const usePatrimonio = () => {
     if(!isDataLoading) {
       calculateMetrics();
     }
-  }, [loadingEntradas, loadingSaidas, loadingAtivos, loadingLucros, recalcTrigger, calculateMetrics]);
+  }, [loadingEntradas, loadingSaidas, loadingAtivos, loadingLucros, calculateMetrics]);
 
-  const forceRecalculate = () => {
-    setRecalcTrigger(v => v + 1);
-  };
+
+  // Deprecated: recalculation is now automatic
+  const forceRecalculate = useCallback(() => {
+    calculateMetrics();
+  }, [calculateMetrics]);
 
   return { metrics, loading, forceRecalculate, entradas, saidas, ativos };
 };

@@ -12,10 +12,8 @@ import { usePatrimonio } from '@/hooks/use-patrimonio';
 import ClientOnly from '@/components/client-only';
 import { DashboardContext } from './layout';
 import DashboardHeader from '@/components/dashboard/header';
-import { Button } from '@/components/ui/button';
-import { RefreshCw } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-
+import { Skeleton } from '@/components/ui/skeleton';
 
 function Dashboard() {
   const { metrics, loading, forceRecalculate } = usePatrimonio();
@@ -40,16 +38,30 @@ function Dashboard() {
                 <h2 className="text-3xl font-bold tracking-tight text-foreground">
                     {pathname === '/' ? 'Dashboard 4D' : 'Configurações'}
                 </h2>
-                {pathname === '/' && (
-                <Button onClick={forceRecalculate} disabled={loading}>
-                    <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-                    {loading ? 'Calculando...' : 'Recalcular Patrimônio'}
-                </Button>
+                {loading && (
+                    <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                        <Skeleton className="h-4 w-4 animate-spin rounded-full" />
+                        <span>Calculando...</span>
+                    </div>
                 )}
             </div>
 
-            {loading ? (
-                <div>Carregando...</div>
+            {loading && metrics.totalPatrimonial === 0 ? (
+                <div className="space-y-4">
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                        {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-[105px] w-full" />)}
+                    </div>
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+                        <Skeleton className="col-span-full lg:col-span-4 h-[350px]" />
+                        <Skeleton className="col-span-full lg:col-span-3 h-[350px]" />
+                    </div>
+                     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
+                        <Skeleton className="xl:col-span-2 h-[260px]" />
+                        <Skeleton className="h-[260px]" />
+                        <Skeleton className="h-[260px]" />
+                    </div>
+                    <Skeleton className="h-[300px] w-full" />
+                </div>
             ) : (
             <>
                 <SummaryCards metrics={metrics} />
