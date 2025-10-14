@@ -5,7 +5,7 @@ import { Bot, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { generatePortfolioInsights } from "@/ai/flows/generate-portfolio-insights";
-import type { GeneratePortfolioInsightsOutput } from '@/ai/flows/generate-portfolio-insights';
+import type { GeneratePortfolioInsightsOutput } from '@/ai/schemas/portfolio-insights';
 import type { PatrimonioMetrics } from "@/hooks/use-patrimonio";
 
 export default function AiInsights({ metrics }: { metrics: PatrimonioMetrics }) {
