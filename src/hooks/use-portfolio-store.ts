@@ -7,6 +7,7 @@ interface PortfolioState {
   assets: Asset[];
   monthlySalary: number;
   initialHistory: PortfolioHistory[];
+  monthlyProfit: number;
   addAsset: (asset: Asset) => void;
   updateAsset: (asset: Asset) => void;
   deleteAsset: (assetId: string) => void;
@@ -20,6 +21,7 @@ export const usePortfolioStore = create<PortfolioState>()(
       assets: initialAssets,
       monthlySalary: 25000,
       initialHistory: defaultInitialHistory,
+      monthlyProfit: 0,
       addAsset: (asset) => set((state) => ({ assets: [...state.assets, asset] })),
       updateAsset: (asset) =>
         set((state) => ({
@@ -30,7 +32,7 @@ export const usePortfolioStore = create<PortfolioState>()(
           assets: state.assets.filter((a) => a.id !== assetId),
         })),
       updateMonthlySalary: (salary) => set({ monthlySalary: salary }),
-      reset: () => set({ assets: initialAssets, monthlySalary: 25000, initialHistory: defaultInitialHistory }),
+      reset: () => set({ assets: initialAssets, monthlySalary: 25000, initialHistory: defaultInitialHistory, monthlyProfit: 0 }),
     }),
     {
       name: 'portfolio-storage', // name of the item in the storage (must be unique)
