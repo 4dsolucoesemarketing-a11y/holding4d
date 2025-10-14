@@ -52,7 +52,7 @@ function SalaryCard() {
   };
   
   // Sync local state with store value
-  useState(() => {
+  React.useEffect(() => {
     setSalary(monthlySalary);
   }, [monthlySalary]);
 
@@ -154,7 +154,7 @@ export default function SettingsPage() {
     <SidebarProvider>
       <Sidebar collapsible="icon" side="left">
         <SidebarHeader className="items-center justify-center text-lg font-semibold tracking-tighter text-primary group-data-[collapsible=icon]:hidden">
-          HOLDING 4D
+          Meu Patrimônio
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
@@ -185,7 +185,7 @@ export default function SettingsPage() {
           <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
             <Card className="bg-card/80">
               <CardHeader>
-                <CardTitle>⚙️ Configuração Financeira 4D</CardTitle>
+                <CardTitle>⚙️ Configurações do Patrimônio</CardTitle>
                 <CardDescription>
                   Controle patrimonial ativo: adicione, venda e gerencie seus ativos.
                 </CardDescription>
