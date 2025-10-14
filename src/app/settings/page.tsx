@@ -25,7 +25,7 @@ import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "
 import { useCollection, useFirestore } from "@/firebase";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FirestoreAtivo, FirestoreEntrada, FirestoreSaida } from "@/lib/data";
-import DashboardHeader from "@/components/dashboard/header";
+import { Skeleton } from "@/components/ui/skeleton";
 
 
 type GenericAsset = {
@@ -259,11 +259,10 @@ export default function SettingsPage() {
 
   return (
     <>
-      <DashboardHeader totalValue={0} monthlyChange={0} />
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+         <h1 className="text-xl font-semibold">Configurações</h1>
+      </header>
       <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-        <h2 className="text-3xl font-bold tracking-tight text-foreground">
-            Configurações
-        </h2>
         <Card className="bg-card/80">
           <CardHeader>
             <CardTitle>⚙️ Centro de Controle Patrimonial</CardTitle>
@@ -272,7 +271,15 @@ export default function SettingsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {loading ? <div>Carregando...</div> :
+            {loading ? (
+                <div className="space-y-4">
+                    <Skeleton className="h-10 w-full" />
+                    <div className="grid lg:grid-cols-3 gap-6">
+                        <Skeleton className="lg:col-span-1 h-[380px]" />
+                        <Skeleton className="lg:col-span-2 h-[380px]" />
+                    </div>
+                </div>
+            ) :
             <Tabs defaultValue="entradas" className="w-full">
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="entradas"><ArrowUp className="mr-2"/>Entradas</TabsTrigger>
@@ -313,3 +320,4 @@ export default function SettingsPage() {
     </>
   );
 }
+

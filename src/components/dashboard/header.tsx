@@ -18,11 +18,11 @@ import { cn } from '@/lib/utils';
 import { SidebarTrigger } from '../ui/sidebar';
 
 type DashboardHeaderProps = {
-  totalValue: number;
-  monthlyChange: number;
+  totalValue?: number;
+  monthlyChange?: number;
 };
 
-export default function DashboardHeader({ totalValue, monthlyChange }: DashboardHeaderProps) {
+export default function DashboardHeader({ totalValue = 0, monthlyChange = 0 }: DashboardHeaderProps) {
   const formattedValue = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(totalValue);
   const isPositive = monthlyChange >= 0;
 
