@@ -82,18 +82,15 @@ export const usePatrimonio = () => {
     // To calculate rentabilidade, we need patrimonio from last month
     const lastMonth = new Date();
     lastMonth.setMonth(lastMonth.getMonth() - 1);
-    const lastMonthYear = lastMonth.getFullYear();
-    const lastMonthMonth = lastMonth.getMonth();
     
     // This is a simplification. A real scenario would need snapshots of patrimonio.
-    // For now, we simulate last month's patrimonio by subtracting this month's profit.
+    // For now, we simulate last month's patrimonio by subtracting this month's profit from current total assets.
     const totalPatrimonialMesPassado = totalAtivos - lucroMes;
-    const totalPatrimonial = totalAtivos + lucroMes;
-    const caixa = lucroMes; // Simplification: caixa is this month's net result.
+    const totalPatrimonial = totalAtivos; // Patrimônio total agora é a soma dos ativos
 
-    const rentabilidadeMensal = totalPatrimonialMesPassado > 0 ? ((totalPatrimonial - totalPatrimonialMesPassado) / totalPatrimonialMesPassado) * 100 : 0;
+    const rentabilidadeMensal = totalPatrimonialMesPassado > 0 ? ((totalPatrimonial - totalPatrimonialMesPassado) / totalPatrimonialMesPassado) * 100 : (totalPatrimonial > 0 ? 100 : 0);
     const margemLucro = totalEntradas > 0 ? (lucroMes / totalEntradas) * 100 : 0;
-    const liquidezPatrimonial = totalPatrimonial > 0 ? ((caixaEmAtivos + caixa) / totalPatrimonial) * 100 : 0;
+    const liquidezPatrimonial = totalPatrimonial > 0 ? (caixaEmAtivos / totalPatrimonial) * 100 : 0;
 
     const distribution = ativos.reduce((acc, a) => {
         if (!acc[a.categoria]) {
@@ -118,7 +115,7 @@ export const usePatrimonio = () => {
       lucroMes,
       totalEntradas,
       totalSaidas,
-      caixa,
+      caixa: caixaEmAtivos,
       rentabilidadeMensal,
       liquidezPatrimonial,
       margemLucro,
@@ -127,7 +124,7 @@ export const usePatrimonio = () => {
         maxCategoryName,
         maxCategoryPercentage,
       },
-      lucroHistory: lucros || [],
+      lucroHistory: lucros.map(l => ({...l, date: l.date.split('T')[0]})).sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()) || [],
     });
 
     setLoading(false);
