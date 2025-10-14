@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -6,7 +7,14 @@ import { Check, ChevronDown, ChevronUp } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-const Select = SelectPrimitive.Root
+const Select = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root>
+>(({ children, ...props }, ref) => (
+  <SelectPrimitive.Root {...props}>{children}</SelectPrimitive.Root>
+))
+Select.displayName = SelectPrimitive.Root.displayName;
+
 
 const SelectGroup = SelectPrimitive.Group
 
@@ -158,3 +166,4 @@ export {
   SelectScrollUpButton,
   SelectScrollDownButton,
 }
+
