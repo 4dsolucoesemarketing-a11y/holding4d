@@ -50,6 +50,10 @@ export default function SettingsPage() {
     e.currentTarget.reset();
   };
 
+  const handleDeleteAsset = (assetId: string) => {
+    setAssets(assets.filter((asset) => asset.id !== assetId));
+  };
+
   const formatCurrency = (value: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
@@ -164,7 +168,7 @@ export default function SettingsPage() {
                               <Button variant="ghost" size="icon" title="Vender">
                                 <DollarSign className="h-4 w-4 text-green-500" />
                               </Button>
-                              <Button variant="ghost" size="icon" title="Excluir">
+                              <Button variant="ghost" size="icon" title="Excluir" onClick={() => handleDeleteAsset(asset.id)}>
                                 <Trash2 className="h-4 w-4 text-red-500" />
                               </Button>
                             </TableCell>
