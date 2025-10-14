@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useCollection } from '@/firebase/use-collection';
-import { collection, query, where } from 'firebase/firestore';
+import { collection } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { FirestoreAtivo, FirestoreEntrada, FirestoreSaida } from '@/lib/data';
 
@@ -85,10 +85,6 @@ export const usePatrimonio = () => {
     const lucroMes = totalEntradas - totalSaidas;
 
     const totalPatrimonial = totalAtivos; 
-    
-    // Find the last available profit record to determine the previous month's total assets
-    const sortedLucros = [...lucros].sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    const ultimoLucro = sortedLucros[0]?.value || 0;
     
     // If we have history, last month's total is current total minus this month's profit.
     // If not, we assume the profit is the growth.
