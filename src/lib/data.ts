@@ -54,7 +54,7 @@ export type FirestoreSaida = {
 export type FirestoreAtivo = {
     id?: string;
     nome: string;
-    categoria: 'Ações' | 'Cripto' | 'Imóveis' | 'Caixa' | 'Produtos' | 'Infoprodutos';
+    categoria: 'Ações' | 'Cripto' | 'Imóveis' | 'Produtos' | 'Infoprodutos' | 'Caixa';
     valor: number;
     data: string;
 }
