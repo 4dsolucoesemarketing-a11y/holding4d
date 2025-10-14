@@ -17,7 +17,6 @@ import {
   SidebarProvider,
   SidebarFooter,
 } from '@/components/ui/sidebar';
-import LancamentoRapido from '@/components/dashboard/lancamento-rapido';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { FirestoreAtivo, FirestoreEntrada, FirestoreSaida } from '@/lib/data';
@@ -25,6 +24,7 @@ import { createContext, useContext } from 'react';
 import type { PatrimonioMetrics } from '@/hooks/use-patrimonio';
 import DashboardHeader from '@/components/dashboard/header';
 import { usePatrimonio } from '@/hooks/use-patrimonio';
+import SidebarResumoMensal from '@/components/dashboard/sidebar-resumo-mensal';
 
 type DashboardContextType = {
     metrics: PatrimonioMetrics;
@@ -76,7 +76,7 @@ function DashboardLayout({ children }: { children: React.ReactNode }) {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="p-2 group-data-[collapsible=icon]:hidden">
-            <LancamentoRapido />
+            <SidebarResumoMensal totalEntradas={metrics.totalEntradas} totalSaidas={metrics.totalSaidas} />
         </SidebarFooter>
       </Sidebar>
       <main className="flex-1 flex flex-col">
