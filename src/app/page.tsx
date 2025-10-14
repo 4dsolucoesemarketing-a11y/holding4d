@@ -1,4 +1,3 @@
-
 "use client";
 
 import SummaryCards from '@/components/dashboard/summary-cards';
@@ -8,28 +7,13 @@ import PortfolioEvolutionChart from '@/components/dashboard/portfolio-evolution-
 import SmartIndicators from '@/components/dashboard/smart-indicators';
 import EntradasSaidasChart from '@/components/dashboard/entradas-saidas-chart';
 import LiquidezGauge from '@/components/dashboard/liquidez-gauge';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import ClientOnly from '@/components/client-only';
 import { useDashboard } from './layout';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Carousel, CarouselApi, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
 
 function DashboardPage() {
   const { metrics, loading } = useDashboard();
-  const [api, setApi] = useState<CarouselApi>()
-  const [current, setCurrent] = useState(0)
-  const [count, setCount] = useState(0)
-
-  useEffect(() => {
-    if (!api) return;
-    setCount(api.scrollSnapList().length);
-    setCurrent(api.selectedScrollSnap() + 1);
-    api.on("select", () => {
-      setCurrent(api.selectedScrollSnap() + 1);
-    });
-  }, [api]);
 
   const assetCategoriesForTable = useMemo(() => {
     if (!metrics.distribution || !metrics.distribution.categories) return [];
@@ -41,10 +25,6 @@ function DashboardPage() {
       variation: 0
     }));
   }, [metrics.distribution, metrics.totalPatrimonial]);
-
-  const handleDotClick = useCallback((index: number) => {
-    api?.scrollTo(index);
-  }, [api]);
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
@@ -71,56 +51,31 @@ function DashboardPage() {
           <Skeleton className="h-[300px] w-full" />
         </div>
       ) : (
-        <Carousel setApi={setApi} className="w-full space-y-4">
-          <CarouselContent>
-            <CarouselItem>
-              <SummaryCards metrics={metrics} />
-            </CarouselItem>
-            <CarouselItem>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7 mt-4">
+        <div className="space-y-4">
+            <SummaryCards metrics={metrics} />
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
                 <div className="col-span-full lg:col-span-4 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                  <PortfolioEvolutionChart data={metrics.lucroHistory} />
+                    <PortfolioEvolutionChart data={metrics.lucroHistory} />
                 </div>
                 <div className="col-span-full lg:col-span-3 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                  <PortfolioCompositionChart data={metrics.distribution} totalValue={metrics.totalPatrimonial} />
+                    <PortfolioCompositionChart data={metrics.distribution} totalValue={metrics.totalPatrimonial} />
                 </div>
-              </div>
-            </CarouselItem>
-            <CarouselItem>
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4 mt-4">
-                    <div className="xl:col-span-2 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                    <EntradasSaidasChart data={{entradas: metrics.totalEntradas, saidas: metrics.totalSaidas}} />
-                    </div>
-                    <div className="rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                    <LiquidezGauge value={metrics.liquidezPatrimonial} />
-                    </div>
-                    <div className="rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                    <SmartIndicators metrics={metrics} />
-                    </div>
+            </div>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
+                <div className="xl:col-span-2 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
+                <EntradasSaidasChart data={{entradas: metrics.totalEntradas, saidas: metrics.totalSaidas}} />
                 </div>
-            </CarouselItem>
-            <CarouselItem>
-                <div className="grid grid-cols-1 gap-4 mt-4">
-                    <AssetTable assets={assetCategoriesForTable} />
+                <div className="rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
+                <LiquidezGauge value={metrics.liquidezPatrimonial} />
                 </div>
-            </CarouselItem>
-          </CarouselContent>
-          <CarouselPrevious className="ml-12" />
-          <CarouselNext className="mr-12"/>
-           <div className="flex justify-center items-center gap-2 pt-2">
-            {Array.from({ length: count }).map((_, i) => (
-              <button
-                key={i}
-                onClick={() => handleDotClick(i)}
-                className={cn(
-                  "h-2 w-2 rounded-full transition-all",
-                  i === current - 1 ? "w-4 bg-primary" : "bg-muted"
-                )}
-                aria-label={`Ir para o slide ${i + 1}`}
-              />
-            ))}
-          </div>
-        </Carousel>
+                <div className="rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
+                <SmartIndicators metrics={metrics} />
+                </div>
+            </div>
+             <div className="grid grid-cols-1 gap-4 mt-4">
+                <AssetTable assets={assetCategoriesForTable} />
+            </div>
+        </div>
       )}
     </div>
   );
