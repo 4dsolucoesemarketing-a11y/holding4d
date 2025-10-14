@@ -59,7 +59,7 @@ export default function SmartIndicators({ portfolio }: SmartIndicatorsProps) {
               <Icon className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{indicator.value}</div>
+              <div className="text-2xl font-bold break-words">{indicator.value}</div>
               <p className="text-xs text-muted-foreground">{indicator.description}</p>
             </CardContent>
           </Card>

@@ -21,8 +21,8 @@ export default function SummaryCards({ totalValue, monthlyChange, accumulatedPro
           <Wallet className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{formatCurrency(totalValue)}</div>
-          <p className="text-xs text-muted-foreground">Lucro acumulado: {formatCurrency(accumulatedProfit)}</p>
+          <div className="text-2xl font-bold break-words">{formatCurrency(totalValue)}</div>
+          <p className="text-xs text-muted-foreground break-words">Lucro acumulado: {formatCurrency(accumulatedProfit)}</p>
         </CardContent>
       </Card>
       <Card className="transition-all hover:scale-105 hover:shadow-lg">
@@ -33,7 +33,7 @@ export default function SummaryCards({ totalValue, monthlyChange, accumulatedPro
         <CardContent>
           <div
             className={cn(
-              'text-2xl font-bold',
+              'text-2xl font-bold break-words',
               isPositive ? 'text-[hsl(var(--neon-green))]' : 'text-[hsl(var(--neon-red))]'
             )}
             style={{ textShadow: `0 0 8px ${isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'}` }}
@@ -52,7 +52,7 @@ export default function SummaryCards({ totalValue, monthlyChange, accumulatedPro
         <CardContent>
           <div
             className={cn(
-              'text-2xl font-bold',
+              'text-2xl font-bold break-words',
               isPositive ? 'text-[hsl(var(--neon-green))]' : 'text-[hsl(var(--neon-red))]'
             )}
             style={{ textShadow: `0 0 8px ${isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'}` }}
