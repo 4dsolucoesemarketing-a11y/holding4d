@@ -2,10 +2,8 @@
 "use client";
 
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
-  LayoutDashboard,
-  Settings,
   PlusCircle,
   Trash2,
   Edit,
@@ -15,28 +13,19 @@ import {
   ArrowUp,
   Landmark,
 } from "lucide-react";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarHeader,
-  SidebarInset,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarProvider,
-} from "@/components/ui/sidebar";
+
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import ClientOnly from "@/components/client-only";
 import { useToast } from "@/hooks/use-toast";
-import { useCollection } from "@/firebase/use-collection";
 import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
+import { useCollection, useFirestore } from "@/firebase";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FirestoreAtivo, FirestoreEntrada, FirestoreSaida } from "@/lib/data";
+import DashboardHeader from "@/components/dashboard/header";
 
 
 type GenericAsset = {
@@ -249,9 +238,9 @@ function CrudTable<T extends GenericAsset>({
 
 export default function SettingsPage() {
   const firestore = useFirestore();
-  const { data: entradas } = useCollection(firestore ? collection(firestore, "entradas") : null);
-  const { data: saidas } = useCollection(firestore ? collection(firestore, "saidas") : null);
-  const { data: ativos } = useCollection(firestore ? collection(firestore, "ativos") : null);
+  const { data: entradas, loading: loadingEntradas } = useCollection<FirestoreEntrada>(firestore ? collection(firestore, 'entradas') : null);
+  const { data: saidas, loading: loadingSaidas } = useCollection<FirestoreSaida>(firestore ? collection(firestore, 'saidas') : null);
+  const { data: ativos, loading: loadingAtivos } = useCollection<FirestoreAtivo>(firestore ? collection(firestore, 'ativos') : null);
 
   const commonFields = [
     { name: 'nome', label: 'Nome', type: 'text', placeholder: 'Ex: Salário' },
@@ -265,86 +254,62 @@ export default function SettingsPage() {
     { name: 'valor', label: 'Valor (R$)', type: 'number', placeholder: '15000.00' },
     { name: 'data', label: 'Data de Aquisição', type: 'date', placeholder: '' }
   ];
+  
+  const loading = loadingEntradas || loadingSaidas || loadingAtivos;
 
   return (
-    <SidebarProvider>
-      <Sidebar collapsible="icon" side="left">
-        <SidebarHeader className="items-center justify-center text-lg font-semibold tracking-tighter text-primary group-data-[collapsible=icon]:hidden">
-          HOLDING 4D
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
-            <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Dashboard">
-                  <Link href="/">
-                    <LayoutDashboard />
-                    <span>Dashboard</span>
-                  </Link>
-                </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive tooltip="Configurações">
-                <Link href="/settings">
-                  <Settings />
-                  <span>Configurações</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarContent>
-      </Sidebar>
-      <SidebarInset>
-        <ClientOnly>
-          <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-            <Card className="bg-card/80">
-              <CardHeader>
-                <CardTitle>⚙️ Centro de Controle Patrimonial</CardTitle>
-                <CardDescription>
-                  Gerencie suas entradas, saídas e ativos.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Tabs defaultValue="entradas" className="w-full">
-                  <TabsList className="grid w-full grid-cols-3">
-                    <TabsTrigger value="entradas"><ArrowUp className="mr-2"/>Entradas</TabsTrigger>
-                    <TabsTrigger value="saidas"><ArrowDown className="mr-2"/>Saídas</TabsTrigger>
-                    <TabsTrigger value="ativos"><Landmark className="mr-2"/>Ativos</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="entradas" className="mt-6">
-                    <CrudTable
-                      collectionName="entradas"
-                      data={entradas || []}
-                      columns={[{key: 'nome', label: 'Nome'}, {key: 'valor', label: 'Valor'}, {key: 'data', label: 'Data'}]}
-                      formFields={commonFields}
-                      title="Entrada"
-                    />
-                  </TabsContent>
-                   <TabsContent value="saidas" className="mt-6">
-                     <CrudTable
-                       collectionName="saidas"
-                       data={saidas || []}
-                       columns={[{key: 'nome', label: 'Nome'}, {key: 'valor', label: 'Valor'}, {key: 'data', label: 'Data'}]}
-                       formFields={commonFields}
-                       title="Saída"
-                     />
-                   </TabsContent>
-                   <TabsContent value="ativos" className="mt-6">
-                     <CrudTable
-                       collectionName="ativos"
-                       data={ativos || []}
-                       columns={[{key: 'nome', label: 'Nome'}, {key: 'categoria', label: 'Categoria'}, {key: 'valor', label: 'Valor'}, {key: 'data', label: 'Data'}]}
-                       formFields={ativoFields}
-                       title="Ativo"
-                     />
-                   </TabsContent>
-                </Tabs>
-              </CardContent>
-            </Card>
-          </main>
-        </ClientOnly>
-      </SidebarInset>
-    </SidebarProvider>
+    <>
+      <DashboardHeader totalValue={0} monthlyChange={0} />
+      <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+        <h2 className="text-3xl font-bold tracking-tight text-foreground">
+            Configurações
+        </h2>
+        <Card className="bg-card/80">
+          <CardHeader>
+            <CardTitle>⚙️ Centro de Controle Patrimonial</CardTitle>
+            <CardDescription>
+              Gerencie suas entradas, saídas e ativos.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {loading ? <div>Carregando...</div> :
+            <Tabs defaultValue="entradas" className="w-full">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="entradas"><ArrowUp className="mr-2"/>Entradas</TabsTrigger>
+                <TabsTrigger value="saidas"><ArrowDown className="mr-2"/>Saídas</TabsTrigger>
+                <TabsTrigger value="ativos"><Landmark className="mr-2"/>Ativos</TabsTrigger>
+              </TabsList>
+              <TabsContent value="entradas" className="mt-6">
+                <CrudTable
+                  collectionName="entradas"
+                  data={entradas || []}
+                  columns={[{key: 'nome', label: 'Nome'}, {key: 'valor', label: 'Valor'}, {key: 'data', label: 'Data'}]}
+                  formFields={commonFields}
+                  title="Entrada"
+                />
+              </TabsContent>
+              <TabsContent value="saidas" className="mt-6">
+                <CrudTable
+                  collectionName="saidas"
+                  data={saidas || []}
+                  columns={[{key: 'nome', label: 'Nome'}, {key: 'valor', label: 'Valor'}, {key: 'data', label: 'Data'}]}
+                  formFields={commonFields}
+                  title="Saída"
+                />
+              </TabsContent>
+              <TabsContent value="ativos" className="mt-6">
+                <CrudTable
+                  collectionName="ativos"
+                  data={ativos || []}
+                  columns={[{key: 'nome', label: 'Nome'}, {key: 'categoria', label: 'Categoria'}, {key: 'valor', label: 'Valor'}, {key: 'data', label: 'Data'}]}
+                  formFields={ativoFields}
+                  title="Ativo"
+                />
+              </TabsContent>
+            </Tabs>}
+          </CardContent>
+        </Card>
+      </div>
+    </>
   );
 }
-
-    

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useCollection } from '@/firebase/use-collection';
 import { collection } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
@@ -44,18 +44,15 @@ export const usePatrimonio = () => {
   const [loading, setLoading] = useState(true);
   const [recalcTrigger, setRecalcTrigger] = useState(0);
 
-  const { data: entradas } = useCollection<FirestoreEntrada>(firestore ? collection(firestore, 'entradas') : null);
-  const { data: saidas } = useCollection<FirestoreSaida>(firestore ? collection(firestore, 'saidas') : null);
-  const { data: ativos } = useCollection<FirestoreAtivo>(firestore ? collection(firestore, 'ativos') : null);
-  // Placeholder for historical profit data
-  const { data: lucros } = useCollection<{ date: string, value: number }>(firestore ? collection(firestore, 'lucros') : null);
+  const { data: entradas, loading: loadingEntradas } = useCollection<FirestoreEntrada>(firestore ? collection(firestore, 'entradas') : null);
+  const { data: saidas, loading: loadingSaidas } = useCollection<FirestoreSaida>(firestore ? collection(firestore, 'saidas') : null);
+  const { data: ativos, loading: loadingAtivos } = useCollection<FirestoreAtivo>(firestore ? collection(firestore, 'ativos') : null);
+  const { data: lucros, loading: loadingLucros } = useCollection<{ date: string, value: number }>(firestore ? collection(firestore, 'lucros') : null);
 
   const calculateMetrics = useCallback(() => {
-    setLoading(true);
     
     if (!entradas || !saidas || !ativos || !lucros) {
         setMetrics(initialState);
-        setLoading(false);
         return;
     }
 
@@ -79,14 +76,11 @@ export const usePatrimonio = () => {
 
     const lucroMes = totalEntradas - totalSaidas;
 
-    // To calculate rentabilidade, we need patrimonio from last month
     const lastMonth = new Date();
     lastMonth.setMonth(lastMonth.getMonth() - 1);
     
-    // This is a simplification. A real scenario would need snapshots of patrimonio.
-    // For now, we simulate last month's patrimonio by subtracting this month's profit from current total assets.
     const totalPatrimonialMesPassado = totalAtivos - lucroMes;
-    const totalPatrimonial = totalAtivos; // Patrimônio total agora é a soma dos ativos
+    const totalPatrimonial = totalAtivos; 
 
     const rentabilidadeMensal = totalPatrimonialMesPassado > 0 ? ((totalPatrimonial - totalPatrimonialMesPassado) / totalPatrimonialMesPassado) * 100 : (totalPatrimonial > 0 ? 100 : 0);
     const margemLucro = totalEntradas > 0 ? (lucroMes / totalEntradas) * 100 : 0;
@@ -127,16 +121,19 @@ export const usePatrimonio = () => {
       lucroHistory: lucros.map(l => ({...l, date: l.date.split('T')[0]})).sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()) || [],
     });
 
-    setLoading(false);
   }, [entradas, saidas, ativos, lucros]);
 
   useEffect(() => {
-    calculateMetrics();
-  }, [entradas, saidas, ativos, lucros, recalcTrigger, calculateMetrics]);
+    const isDataLoading = loadingEntradas || loadingSaidas || loadingAtivos || loadingLucros;
+    setLoading(isDataLoading);
+    if(!isDataLoading) {
+      calculateMetrics();
+    }
+  }, [loadingEntradas, loadingSaidas, loadingAtivos, loadingLucros, recalcTrigger, calculateMetrics]);
 
   const forceRecalculate = () => {
     setRecalcTrigger(v => v + 1);
   };
 
-  return { metrics, loading, forceRecalculate };
+  return { metrics, loading, forceRecalculate, entradas, saidas, ativos };
 };
