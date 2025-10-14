@@ -112,7 +112,7 @@ export default function Home() {
                 <PortfolioEvolutionChart data={historico} />
               </div>
               <div className="col-span-full lg:col-span-3 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                <PortfolioCompositionChart data={assetCategories} />
+                <PortfolioCompositionChart data={assetCategories} totalValue={total} />
               </div>
             </div>
             
