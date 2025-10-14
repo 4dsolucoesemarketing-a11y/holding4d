@@ -57,7 +57,7 @@ export default function AssetTable({ assets }: AssetTableProps) {
               const Icon = asset.icon;
               const isPositive = asset.variation >= 0;
               return (
-                <TableRow key={asset.name}>
+                <TableRow key={asset.name} className="cursor-pointer hover:bg-muted/50">
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <Icon className="h-5 w-5 text-muted-foreground" />
@@ -67,12 +67,13 @@ export default function AssetTable({ assets }: AssetTableProps) {
                   <TableCell className="text-right font-mono">{formatCurrency(asset.value)}</TableCell>
                   <TableCell className="text-right font-mono">{asset.percentage.toFixed(1)}%</TableCell>
                   <TableCell className="text-right">
-                    <Badge
+                  <Badge
                       variant="outline"
                       className={cn(
                         'font-mono',
-                        isPositive ? 'text-green-400 border-green-400/50' : 'text-red-400 border-red-400/50'
+                        isPositive ? 'text-[hsl(var(--neon-green))] border-[hsl(var(--neon-green))]' : 'text-[hsl(var(--neon-red))] border-[hsl(var(--neon-red))]'
                       )}
+                       style={{ boxShadow: `0 0 5px ${isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'}` }}
                     >
                       {isPositive ? '+' : ''}
                       {asset.variation.toFixed(1)}%

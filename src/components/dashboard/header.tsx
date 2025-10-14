@@ -1,3 +1,5 @@
+"use client";
+
 import { Bell, LogOut, Settings, User as UserIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,9 +30,15 @@ export default function DashboardHeader({ totalValue, monthlyChange }: Dashboard
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
       <SidebarTrigger className="md:hidden"/>
       <div className="flex items-center gap-2 font-mono text-sm tracking-tighter">
-        <span className="font-semibold text-primary">INICIADO HOLDING (4D:INI)</span>
+        <span className="font-semibold text-primary">HOLDING 4D</span>
         <span className="text-foreground/80">{formattedValue}</span>
-        <span className={cn('font-semibold', isPositive ? 'text-green-500' : 'text-red-500')}>
+        <span
+          className={cn(
+            'font-semibold',
+            isPositive ? 'text-[hsl(var(--neon-green))]' : 'text-[hsl(var(--neon-red))]'
+          )}
+          style={{ textShadow: `0 0 8px ${isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'}` }}
+        >
           {isPositive ? '▲' : '▼'} {monthlyChange.toFixed(2)}%
         </span>
       </div>

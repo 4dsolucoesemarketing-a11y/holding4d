@@ -31,6 +31,7 @@ import SmartIndicators from '@/components/dashboard/smart-indicators';
 import AiInsights from '@/components/dashboard/ai-insights';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import Link from 'next/link';
 
 export default function Home() {
   const { total, variacaoMensal, lucroAcumulado, categorias, historico } = portfolioData;
@@ -53,15 +54,19 @@ export default function Home() {
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton isActive tooltip="Dashboard">
-                <LayoutDashboard />
-                <span>Dashboard</span>
+              <SidebarMenuButton asChild isActive tooltip="Dashboard">
+                <Link href="/">
+                  <LayoutDashboard />
+                  <span>Dashboard</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Configurações">
-                <Settings />
-                <span>Configurações</span>
+              <SidebarMenuButton asChild tooltip="Configurações">
+                <Link href="/settings">
+                  <Settings />
+                  <span>Configurações</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -76,10 +81,10 @@ export default function Home() {
           <SummaryCards totalValue={total} monthlyChange={variacaoMensal} accumulatedProfit={lucroAcumulado} />
 
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-            <div className="col-span-full lg:col-span-4 rounded-xl border bg-card text-card-foreground shadow">
+            <div className="col-span-full lg:col-span-4 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-105 hover:shadow-lg">
               <PortfolioEvolutionChart data={historico} />
             </div>
-            <div className="col-span-full lg:col-span-3 rounded-xl border bg-card text-card-foreground shadow">
+            <div className="col-span-full lg:col-span-3 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-105 hover:shadow-lg">
               <PortfolioCompositionChart data={assetCategories} />
             </div>
           </div>

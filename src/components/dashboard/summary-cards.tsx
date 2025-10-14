@@ -15,7 +15,7 @@ export default function SummaryCards({ totalValue, monthlyChange, accumulatedPro
 
   return (
     <div className="grid gap-4 md:grid-cols-3">
-      <Card>
+      <Card className="transition-all hover:scale-105 hover:shadow-lg">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Patrimônio Total</CardTitle>
           <Wallet className="h-4 w-4 text-muted-foreground" />
@@ -25,26 +25,40 @@ export default function SummaryCards({ totalValue, monthlyChange, accumulatedPro
           <p className="text-xs text-muted-foreground">Lucro acumulado: {formatCurrency(accumulatedProfit)}</p>
         </CardContent>
       </Card>
-      <Card>
+      <Card className="transition-all hover:scale-105 hover:shadow-lg">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Variação Mensal</CardTitle>
           <TrendingUp className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className={cn('text-2xl font-bold', isPositive ? 'text-green-500' : 'text-red-500')}>
+          <div
+            className={cn(
+              'text-2xl font-bold',
+              isPositive ? 'text-[hsl(var(--neon-green))]' : 'text-[hsl(var(--neon-red))]'
+            )}
+            style={{ textShadow: `0 0 8px ${isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'}` }}
+          >
             {isPositive ? '+' : ''}
             {monthlyChange.toFixed(2)}%
           </div>
           <p className="text-xs text-muted-foreground">Em relação ao mês anterior</p>
         </CardContent>
       </Card>
-      <Card>
+      <Card className="transition-all hover:scale-105 hover:shadow-lg">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Lucro do Mês</CardTitle>
           <DollarSign className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{formatCurrency(totalValue * (monthlyChange/100))}</div>
+          <div
+            className={cn(
+              'text-2xl font-bold',
+              isPositive ? 'text-[hsl(var(--neon-green))]' : 'text-[hsl(var(--neon-red))]'
+            )}
+            style={{ textShadow: `0 0 8px ${isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'}` }}
+          >
+            {formatCurrency(totalValue * (monthlyChange/100))}
+          </div>
           <p className="text-xs text-muted-foreground">Estimativa baseada na variação</p>
         </CardContent>
       </Card>

@@ -41,6 +41,8 @@ body {
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 240 10% 12%;
     --sidebar-ring: 260 100% 60%;
+    --neon-green: 120 100% 50%;
+    --neon-red: 0 100% 50%;
   }
   .dark {
     --background: 240 10% 3.9%;
