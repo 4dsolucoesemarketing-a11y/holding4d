@@ -74,12 +74,15 @@ export const usePatrimonio = () => {
         return date >= firstDayOfMonth;
     });
 
-    const totalEntradas = entradasMes.reduce((acc, e) => acc + e.valor, 0);
+    const totalEntradasMes = entradasMes.reduce((acc, e) => acc + e.valor, 0);
     const totalSaidas = saidasMes.reduce((acc, s) => acc + s.valor, 0);
-    const lucroMes = totalEntradas - totalSaidas;
-
+    
     const totalAtivos = ativos.reduce((acc, a) => acc + a.valor, 0);
     const caixaEmAtivos = ativos.find(a => a.categoria === 'Caixa')?.valor || 0;
+    
+    // O total de entradas agora considera as entradas do mês mais o caixa disponível.
+    const totalEntradas = totalEntradasMes + caixaEmAtivos;
+    const lucroMes = totalEntradas - totalSaidas;
 
     const totalPatrimonial = totalAtivos; 
     
