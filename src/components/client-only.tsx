@@ -14,7 +14,7 @@ export default function ClientOnly({ children }: ClientOnlyProps) {
   }, []);
 
   if (!hasMounted) {
-    return null;
+    return null; // ou um componente de loading
   }
 
   return <>{children}</>;

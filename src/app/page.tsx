@@ -47,77 +47,77 @@ export default function Home() {
   }, [metrics.distribution, metrics.totalPatrimonial]);
 
   return (
-    <SidebarProvider>
-      <Sidebar collapsible="icon" side="left">
-        <SidebarHeader className="items-center justify-center text-lg font-semibold tracking-tighter text-primary group-data-[collapsible=icon]:hidden">
-          HOLDING 4D
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive tooltip="Dashboard">
-                <Link href="/">
-                  <LayoutDashboard />
-                  <span>Dashboard</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Configurações">
-                <Link href="/settings">
-                  <Settings />
-                  <span>Configurações</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarContent>
-        <SidebarFooter className="p-2 group-data-[collapsible=icon]:hidden">
-            <LancamentoRapido />
-        </SidebarFooter>
-      </Sidebar>
-      <SidebarInset>
-        <ClientOnly>
-          <DashboardHeader totalValue={metrics.totalPatrimonial} monthlyChange={metrics.rentabilidadeMensal} />
-          <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-            <div className="flex justify-between items-center">
-              <h2 className="text-3xl font-bold tracking-tight text-foreground">Dashboard 4D</h2>
-              <Button onClick={forceRecalculate} disabled={loading}>
-                <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-                {loading ? 'Calculando...' : 'Recalcular Patrimônio'}
-              </Button>
-            </div>
-            
-            <SummaryCards metrics={metrics} />
+    <ClientOnly>
+      <SidebarProvider>
+        <Sidebar collapsible="icon" side="left">
+          <SidebarHeader className="items-center justify-center text-lg font-semibold tracking-tighter text-primary group-data-[collapsible=icon]:hidden">
+            HOLDING 4D
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive tooltip="Dashboard">
+                  <Link href="/">
+                    <LayoutDashboard />
+                    <span>Dashboard</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Configurações">
+                  <Link href="/settings">
+                    <Settings />
+                    <span>Configurações</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarContent>
+          <SidebarFooter className="p-2 group-data-[collapsible=icon]:hidden">
+              <LancamentoRapido />
+          </SidebarFooter>
+        </Sidebar>
+        <SidebarInset>
+            <DashboardHeader totalValue={metrics.totalPatrimonial} monthlyChange={metrics.rentabilidadeMensal} />
+            <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+              <div className="flex justify-between items-center">
+                <h2 className="text-3xl font-bold tracking-tight text-foreground">Dashboard 4D</h2>
+                <Button onClick={forceRecalculate} disabled={loading}>
+                  <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                  {loading ? 'Calculando...' : 'Recalcular Patrimônio'}
+                </Button>
+              </div>
+              
+              <SummaryCards metrics={metrics} />
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-              <div className="col-span-full lg:col-span-4 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                <PortfolioEvolutionChart data={metrics.lucroHistory} />
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+                <div className="col-span-full lg:col-span-4 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
+                  <PortfolioEvolutionChart data={metrics.lucroHistory} />
+                </div>
+                <div className="col-span-full lg:col-span-3 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
+                  <PortfolioCompositionChart data={metrics.distribution} totalValue={metrics.totalPatrimonial} />
+                </div>
               </div>
-              <div className="col-span-full lg:col-span-3 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                <PortfolioCompositionChart data={metrics.distribution} totalValue={metrics.totalPatrimonial} />
+              
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
+                <div className="xl:col-span-2 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
+                  <EntradasSaidasChart data={{entradas: metrics.totalEntradas, saidas: metrics.totalSaidas}} />
+                </div>
+                 <div className="rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
+                  <LiquidezGauge value={metrics.liquidezPatrimonial} />
+                </div>
+                 <div className="rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
+                   <SmartIndicators metrics={metrics} />
+                </div>
               </div>
-            </div>
-            
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
-              <div className="xl:col-span-2 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                <EntradasSaidasChart data={{entradas: metrics.totalEntradas, saidas: metrics.totalSaidas}} />
-              </div>
-               <div className="rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                <LiquidezGauge value={metrics.liquidezPatrimonial} />
-              </div>
-               <div className="rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                 <SmartIndicators metrics={metrics} />
-              </div>
-            </div>
 
-            <div className="grid grid-cols-1 gap-4">
-              <AssetTable assets={assetCategoriesForTable} />
-            </div>
+              <div className="grid grid-cols-1 gap-4">
+                <AssetTable assets={assetCategoriesForTable} />
+              </div>
 
-          </main>
-        </ClientOnly>
-      </SidebarInset>
-    </SidebarProvider>
+            </main>
+        </SidebarInset>
+      </SidebarProvider>
+    </ClientOnly>
   );
 }
