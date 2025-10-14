@@ -11,6 +11,7 @@ import { useMemo } from 'react';
 import ClientOnly from '@/components/client-only';
 import { useDashboard } from './layout';
 import { Skeleton } from '@/components/ui/skeleton';
+import RealTimeQuotes from '@/components/dashboard/real-time-quotes';
 
 function DashboardPage() {
   const { metrics, loading } = useDashboard();
@@ -47,6 +48,7 @@ function DashboardPage() {
             <Skeleton className="xl:col-span-2 h-[260px]" />
             <Skeleton className="h-[260px]" />
             <Skeleton className="h-[260px]" />
+             <Skeleton className="h-[260px]" />
           </div>
           <Skeleton className="h-[300px] w-full" />
         </div>
@@ -63,13 +65,16 @@ function DashboardPage() {
             </div>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
                 <div className="xl:col-span-2 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                <EntradasSaidasChart data={{entradas: metrics.totalEntradas, saidas: metrics.totalSaidas}} />
+                  <EntradasSaidasChart data={{entradas: metrics.totalEntradas, saidas: metrics.totalSaidas}} />
                 </div>
                 <div className="rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                <LiquidezGauge value={metrics.liquidezPatrimonial} />
+                  <LiquidezGauge value={metrics.liquidezPatrimonial} />
                 </div>
-                <div className="rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                <SmartIndicators metrics={metrics} />
+                 <div className="rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
+                  <SmartIndicators metrics={metrics} />
+                </div>
+                 <div className="rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
+                  <RealTimeQuotes />
                 </div>
             </div>
              <div className="grid grid-cols-1 gap-4 mt-4">
