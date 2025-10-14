@@ -1,13 +1,18 @@
 "use server";
 
 import { suggestPortfolioRebalancing } from "@/ai/flows/suggest-portfolio-rebalancing";
-import { portfolioData } from "@/lib/data";
+import { usePortfolioStore } from "@/hooks/use-portfolio-store";
 
-export async function getPortfolioSuggestions() {
+type PortfolioData = {
+  total: number;
+  categorias: Record<string, number>;
+}
+
+export async function getPortfolioSuggestions(portfolio: PortfolioData) {
   try {
-    const assetAllocation = Object.entries(portfolioData.categorias).reduce(
+    const assetAllocation = Object.entries(portfolio.categorias).reduce(
       (acc, [key, value]) => {
-        acc[key] = (value / portfolioData.total) * 100;
+        acc[key] = (value / portfolio.total) * 100;
         return acc;
       },
       {} as Record<string, number>

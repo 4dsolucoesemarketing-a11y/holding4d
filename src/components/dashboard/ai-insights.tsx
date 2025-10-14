@@ -1,21 +1,41 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useMemo } from "react";
 import { Bot, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPortfolioSuggestions } from "@/app/actions";
 import type { SuggestPortfolioRebalancingOutput } from '@/ai/flows/suggest-portfolio-rebalancing';
+import { usePortfolioStore } from "@/hooks/use-portfolio-store";
 
 export default function AiInsights() {
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<SuggestPortfolioRebalancingOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { assets } = usePortfolioStore();
+
+  const portfolioData = useMemo(() => {
+    const total = assets.reduce((sum, asset) => sum + asset.value, 0);
+    const categorias = assets.reduce((acc, asset) => {
+      const key = asset.category.toLowerCase();
+      if (!acc[key]) {
+        acc[key] = 0;
+      }
+      acc[key] += asset.value;
+      return acc;
+    }, {} as Record<string, number>);
+
+    return {
+      total,
+      categorias,
+    };
+  }, [assets]);
+
 
   const handleAction = () => {
     startTransition(async () => {
       setError(null);
-      const response = await getPortfolioSuggestions();
+      const response = await getPortfolioSuggestions(portfolioData);
       if(response.error) {
         setError(response.error);
         setResult(null);

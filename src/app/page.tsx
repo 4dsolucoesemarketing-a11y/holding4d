@@ -11,7 +11,6 @@ import {
   Wallet,
 } from 'lucide-react';
 import { initialHistory } from '@/lib/data';
-import type { Asset } from '@/lib/data';
 import {
   Sidebar,
   SidebarContent,
@@ -34,6 +33,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { usePortfolioStore } from '@/hooks/use-portfolio-store';
+import ClientOnly from '@/components/client-only';
 
 export default function Home() {
   const { assets } = usePortfolioStore();
@@ -62,20 +62,20 @@ export default function Home() {
   const { total, variacaoMensal, lucroAcumulado, historico } = portfolioData;
 
   const assetCategories = useMemo(() => [
-    { name: 'Ações', icon: Activity, value: portfolioData.categorias['ações'] || 0, variation: 8.1 },
-    { name: 'Criptomoedas', icon: Wallet, value: portfolioData.categorias['cripto'] || 0, variation: 3.5 },
-    { name: 'Imóveis', icon: Landmark, value: portfolioData.categorias['imóveis'] || 0, variation: 0.2 },
-    { name: 'Caixa', icon: Banknote, value: portfolioData.categorias['caixa'] || 0, variation: 0.0 },
-    { name: 'Produtos', icon: Box, value: portfolioData.categorias['produtos'] || 0, variation: -2.0 },
-    { name: 'Infoprodutos', icon: BookOpen, value: portfolioData.categorias['infoprodutos'] || 0, variation: 12.0 },
-  ].map(cat => ({...cat, percentage: (cat.value / total) * 100 })), [total, portfolioData.categorias]);
+    { name: 'Ações', iconName: 'Activity', value: portfolioData.categorias['ações'] || 0, variation: 8.1 },
+    { name: 'Criptomoedas', iconName: 'Wallet', value: portfolioData.categorias['cripto'] || 0, variation: 3.5 },
+    { name: 'Imóveis', iconName: 'Landmark', value: portfolioData.categorias['imóveis'] || 0, variation: 0.2 },
+    { name: 'Caixa', iconName: 'Banknote', value: portfolioData.categorias['caixa'] || 0, variation: 0.0 },
+    { name: 'Produtos', iconName: 'Box', value: portfolioData.categorias['produtos'] || 0, variation: -2.0 },
+    { name: 'Infoprodutos', iconName: 'BookOpen', value: portfolioData.categorias['infoprodutos'] || 0, variation: 12.0 },
+  ].map(cat => ({...cat, percentage: total > 0 ? (cat.value / total) * 100 : 0})), [total, portfolioData.categorias]);
 
 
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon" side="left">
         <SidebarHeader className="items-center justify-center text-lg font-semibold tracking-tighter text-primary group-data-[collapsible=icon]:hidden">
-          4D:PULSE
+          HOLDING 4D
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
@@ -102,31 +102,33 @@ export default function Home() {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <DashboardHeader totalValue={total} monthlyChange={variacaoMensal} />
-        <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-          <SummaryCards totalValue={total} monthlyChange={variacaoMensal} accumulatedProfit={lucroAcumulado} />
+        <ClientOnly>
+          <DashboardHeader totalValue={total} monthlyChange={variacaoMensal} />
+          <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+            <SummaryCards totalValue={total} monthlyChange={variacaoMensal} accumulatedProfit={lucroAcumulado} />
 
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-            <div className="col-span-full lg:col-span-4 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-105 hover:shadow-lg">
-              <PortfolioEvolutionChart data={historico} />
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+              <div className="col-span-full lg:col-span-4 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-105 hover:shadow-lg">
+                <PortfolioEvolutionChart data={historico} />
+              </div>
+              <div className="col-span-full lg:col-span-3 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-105 hover:shadow-lg">
+                <PortfolioCompositionChart data={assetCategories} />
+              </div>
             </div>
-            <div className="col-span-full lg:col-span-3 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-105 hover:shadow-lg">
-              <PortfolioCompositionChart data={assetCategories} />
+            
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <SmartIndicators portfolio={portfolioData} />
             </div>
-          </div>
-          
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-             <SmartIndicators portfolio={portfolioData} />
-          </div>
 
-          <div className="grid grid-cols-1 gap-4">
-            <AssetTable assets={assetCategories.map(c => ({...c, name: c.name, iconName: c.icon.displayName as string || ''}))} />
-          </div>
+            <div className="grid grid-cols-1 gap-4">
+              <AssetTable assets={assetCategories} />
+            </div>
 
-          <div className="flex justify-end">
-            <Button>Gerar Relatório (PDF/CSV)</Button>
-          </div>
-        </main>
+            <div className="flex justify-end">
+              <Button>Gerar Relatório (PDF/CSV)</Button>
+            </div>
+          </main>
+        </ClientOnly>
       </SidebarInset>
     </SidebarProvider>
   );
