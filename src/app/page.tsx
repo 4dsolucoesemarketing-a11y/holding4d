@@ -41,27 +41,35 @@ export default function Home() {
       acc[key] += asset.value;
       return acc;
     }, {} as Record<string, number>);
+
+    // Find the latest history entry to determine monthly change
+    const latestHistory = initialHistory[initialHistory.length - 1]?.value || 0;
+    const previousHistory = initialHistory[initialHistory.length - 2]?.value || 0;
+    const monthlyChange = previousHistory > 0 ? ((latestHistory - previousHistory) / previousHistory) * 100 : 0;
   
     return {
       assets,
       total,
-      variacaoMensal: 4.2, // This will need to be calculated dynamically later
+      variacaoMensal: monthlyChange, 
       lucroAcumulado: 52100, // This will need to be calculated dynamically later
       categorias,
-      historico: initialHistory.map(h => ({ data: h.date, valor: h.value })) // Remap keys for the chart
+      historico: initialHistory.map(h => ({ date: h.date, value: h.value }))
     };
   }, [assets, initialHistory]);
 
   const { total, variacaoMensal, lucroAcumulado, historico } = portfolioData;
 
-  const assetCategories = useMemo(() => [
-    { name: 'Ações', iconName: 'Activity', value: portfolioData.categorias['Ações'] || 0, variation: 8.1 },
-    { name: 'Cripto', iconName: 'Wallet', value: portfolioData.categorias['Cripto'] || 0, variation: 3.5 },
-    { name: 'Imóveis', iconName: 'Landmark', value: portfolioData.categorias['Imóveis'] || 0, variation: 0.2 },
-    { name: 'Caixa', iconName: 'Banknote', value: portfolioData.categorias['Caixa'] || 0, variation: 0.0 },
-    { name: 'Produtos', iconName: 'Box', value: portfolioData.categorias['Produtos'] || 0, variation: -2.0 },
-    { name: 'Infoprodutos', iconName: 'BookOpen', value: portfolioData.categorias['Infoprodutos'] || 0, variation: 12.0 },
-  ].map(cat => ({...cat, name: cat.name, value: cat.value, percentage: total > 0 ? (cat.value / total) * 100 : 0})), [total, portfolioData.categorias]);
+  const assetCategories = useMemo(() => {
+    if (!total) return [];
+    return [
+      { name: 'Ações', iconName: 'Activity', value: portfolioData.categorias['Ações'] || 0, variation: 8.1 },
+      { name: 'Cripto', iconName: 'Wallet', value: portfolioData.categorias['Cripto'] || 0, variation: 3.5 },
+      { name: 'Imóveis', iconName: 'Landmark', value: portfolioData.categorias['Imóveis'] || 0, variation: 0.2 },
+      { name: 'Caixa', iconName: 'Banknote', value: portfolioData.categorias['Caixa'] || 0, variation: 0.0 },
+      { name: 'Produtos', iconName: 'Box', value: portfolioData.categorias['Produtos'] || 0, variation: -2.0 },
+      { name: 'Infoprodutos', iconName: 'BookOpen', value: portfolioData.categorias['Infoprodutos'] || 0, variation: 12.0 },
+    ].map(cat => ({...cat, name: cat.name, value: cat.value, percentage: total > 0 ? (cat.value / total) * 100 : 0}));
+  }, [total, portfolioData.categorias]);
 
 
   return (

@@ -10,19 +10,24 @@ type SummaryCardsProps = {
 };
 
 export default function SummaryCards({ accumulatedProfit }: SummaryCardsProps) {
-  const { assets, monthlySalary } = usePortfolioStore();
+  const { assets, monthlySalary, initialHistory } = usePortfolioStore();
 
   const { totalValue, monthlyChange, monthlyProfit } = useMemo(() => {
     const total = assets.reduce((sum, asset) => sum + asset.value, 0);
-    // Dummy monthly change for now
-    const change = 4.2; 
-    const profit = total * (change / 100);
+
+    // Calculate monthly change and profit from history
+    const lastMonthValue = initialHistory[initialHistory.length - 1]?.value || 0;
+    const secondLastMonthValue = initialHistory[initialHistory.length - 2]?.value || 0;
+
+    const profit = lastMonthValue - secondLastMonthValue;
+    const change = secondLastMonthValue > 0 ? (profit / secondLastMonthValue) * 100 : 0;
+    
     return {
       totalValue: total,
       monthlyChange: change,
       monthlyProfit: profit,
     };
-  }, [assets]);
+  }, [assets, initialHistory]);
 
   const formatCurrency = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
@@ -56,7 +61,7 @@ export default function SummaryCards({ accumulatedProfit }: SummaryCardsProps) {
       title: 'Lucro do Mês',
       value: formatCurrency(monthlyProfit),
       icon: TrendingUp,
-      description: 'Estimativa baseada na variação',
+      description: 'Baseado na variação patrimonial',
       isCurrency: true,
       isPositive: isPositive,
       glowColor: isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'
