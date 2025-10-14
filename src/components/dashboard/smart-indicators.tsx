@@ -1,90 +1,62 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Droplets, Target, Shield, Gauge } from 'lucide-react';
-import { usePortfolioStore } from '@/hooks/use-portfolio-store';
-import { cn } from '@/lib/utils';
+import { Target, Shield, Percent } from 'lucide-react';
+import type { PatrimonioMetrics } from '@/hooks/use-patrimonio';
 
-type SmartIndicatorsProps = {
-  portfolio: {
-    total: number;
-    variacaoMensal: number;
-    lucroAcumulado: number;
-    categorias: {
-      [key: string]: number;
-    };
-  };
-};
-
-export default function SmartIndicators({ portfolio }: SmartIndicatorsProps) {
-  const { assets } = usePortfolioStore();
-
-  const totalValue = assets.reduce((sum, asset) => sum + asset.value, 0);
-  const cashValue = assets.find(asset => asset.category === 'Caixa')?.value || 0;
-
-  // More realistic ROI calculation: (current profit / total investment). Here, we use total value as a proxy for investment.
-  const monthlyProfit = totalValue * (portfolio.variacaoMensal / 100);
-  const roiMensal = totalValue > 0 ? (monthlyProfit / (totalValue - monthlyProfit)) * 100 : 0;
-  
-  const liquidez = totalValue > 0 ? (cashValue / totalValue) * 100 : 0;
-
-  // Dummy volatility for risk calculation - using absolute monthly change
-  const volatilidadeMedia = 0.8;
-  const riscoFinanceiro = Math.abs(portfolio.variacaoMensal) * volatilidadeMedia;
-
+export default function SmartIndicators({ metrics }: { metrics: PatrimonioMetrics }) {
 
   const indicators = [
     {
-      title: 'ROI Mensal',
-      value: `${roiMensal.toFixed(2)}%`,
-      icon: Gauge,
-      description: 'Rentabilidade geral',
-      glowColor: 'hsl(var(--chart-1))'
+      title: 'Margem de Lucro',
+      value: `${metrics.margemLucro.toFixed(1)}%`,
+      icon: Percent,
+      description: 'Eficiência operacional',
+      glowColor: 'hsl(var(--chart-1))',
+      meta: '> 50%'
     },
     {
-      title: 'Liquidez Patrimonial',
-      value: `${liquidez.toFixed(2)}%`,
-      icon: Droplets,
-      description: 'Acesso rápido a capital',
-      glowColor: 'hsl(var(--chart-2))'
-    },
-    {
-      title: 'Alocação Ideal 4D',
-      value: '40/30/20/10',
+      title: 'Diversificação',
+      value: `${metrics.distribution.maxCategoryPercentage.toFixed(1)}%`,
       icon: Target,
-      description: 'Invest/Cresc/Liq/Risco',
-      glowColor: 'hsl(var(--chart-3))'
+      description: `Maior categoria: ${metrics.distribution.maxCategoryName}`,
+      glowColor: 'hsl(var(--chart-3))',
+      meta: '< 50%'
     },
     {
-      title: 'Risco Financeiro',
-      value: `${riscoFinanceiro.toFixed(2)}`,
+      title: 'Caixa Livre',
+      value: `${(metrics.caixa / metrics.totalPatrimonial * 100).toFixed(1)}%`,
       icon: Shield,
-      description: 'Exposição à volatilidade',
-      glowColor: 'hsl(var(--chart-4))'
+      description: 'Reserva de segurança',
+      glowColor: 'hsl(var(--chart-4))',
+      meta: '≥ 10%'
     },
   ];
 
   return (
-    <>
-      {indicators.map((indicator) => {
-        const Icon = indicator.icon;
-        return (
-          <Card
-            key={indicator.title}
-            className="group relative overflow-hidden bg-card/80 backdrop-blur-sm transition-all duration-300 hover:bg-card hover:scale-[1.03] hover:shadow-2xl"
-            style={{ '--glow-color': indicator.glowColor } as React.CSSProperties}
-          >
-            <div className="absolute -top-1 -left-1 h-2 w-1/3 bg-gradient-to-r from-transparent to-[var(--glow-color)] opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:animate-[glow_2s_ease-in-out_infinite]" />
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{indicator.title}</CardTitle>
-              <Icon className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold break-words">{indicator.value}</div>
-              <p className="text-xs text-muted-foreground">{indicator.description}</p>
-            </CardContent>
-          </Card>
-        );
-      })}
-    </>
+    <Card className="flex flex-col h-full">
+      <CardHeader>
+        <CardTitle>Métricas-Chave 4D</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col justify-around flex-grow gap-4">
+        {indicators.map((indicator) => {
+          const Icon = indicator.icon;
+          return (
+            <div key={indicator.title} className="group relative flex items-center justify-between p-2 rounded-lg hover:bg-muted/50 transition-colors">
+               <div className="flex items-center gap-3">
+                 <Icon className="h-6 w-6 text-primary" />
+                 <div>
+                   <p className="text-sm font-semibold">{indicator.title}</p>
+                   <p className="text-xs text-muted-foreground">{indicator.description}</p>
+                 </div>
+               </div>
+               <div className="text-right">
+                  <p className="text-lg font-bold">{indicator.value}</p>
+                  <p className="text-xs text-muted-foreground">Meta: {indicator.meta}</p>
+               </div>
+            </div>
+          );
+        })}
+      </CardContent>
+    </Card>
   );
 }

@@ -14,14 +14,7 @@ export type PortfolioHistory = {
   value: number;
 };
 
-export const initialAssets: Asset[] = [
-  { id: '1', name: 'Ações (Holding 4D)', category: 'Ações', value: 320000, acquisitionDate: '2023-01-15', status: 'ativo', variation: 8.1 },
-  { id: '2', name: 'Criptomoedas', category: 'Cripto', value: 240000, acquisitionDate: '2022-06-20', status: 'ativo', variation: 3.5 },
-  { id: '3', name: 'Imóveis', category: 'Imóveis', value: 480000, acquisitionDate: '2021-03-10', status: 'ativo', variation: 0.2 },
-  { id: '4', name: 'Caixa / Reserva', category: 'Caixa', value: 120000, acquisitionDate: '2020-01-01', status: 'ativo', variation: 0.0 },
-  { id: '5', name: 'Estoque (Empresa 4D)', category: 'Produtos', value: 65000, acquisitionDate: '2023-08-01', status: 'ativo', variation: -2.0 },
-  { id: '6', name: 'Infoprodutos', category: 'Infoprodutos', value: 20300, acquisitionDate: '2023-05-01', status: 'ativo', variation: 12.0 },
-];
+export const initialAssets: Asset[] = [];
 
 export const initialHistory: PortfolioHistory[] = [
     { date: '2024-11-01', value: 1100000 },
@@ -42,4 +35,26 @@ export const user = {
     name: 'Kaique (Holding 4D)',
     email: 'kaique@holding4d.com',
     avatarUrl: 'https://picsum.photos/seed/user/100/100'
+}
+
+export type FirestoreEntrada = {
+    id?: string;
+    nome: string;
+    valor: number;
+    data: string;
+}
+
+export type FirestoreSaida = {
+    id?: string;
+    nome: string;
+    valor: number;
+    data: string;
+}
+
+export type FirestoreAtivo = {
+    id?: string;
+    nome: string;
+    categoria: 'Ações' | 'Cripto' | 'Imóveis' | 'Caixa' | 'Produtos' | 'Infoprodutos';
+    valor: number;
+    data: string;
 }

@@ -4,6 +4,7 @@
 import {
   LayoutDashboard,
   Settings,
+  RefreshCw
 } from 'lucide-react';
 import {
   Sidebar,
@@ -24,54 +25,26 @@ import PortfolioEvolutionChart from '@/components/dashboard/portfolio-evolution-
 import SmartIndicators from '@/components/dashboard/smart-indicators';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { useMemo } from 'react';
-import { usePortfolioStore } from '@/hooks/use-portfolio-store';
 import ClientOnly from '@/components/client-only';
+import { usePatrimonio } from '@/hooks/use-patrimonio';
+import EntradasSaidasChart from '@/components/dashboard/entradas-saidas-chart';
+import LiquidezGauge from '@/components/dashboard/liquidez-gauge';
+import AiInsights from '@/components/dashboard/ai-insights';
+import { useMemo } from 'react';
 
 export default function Home() {
-  const { assets, initialHistory } = usePortfolioStore();
+  const { metrics, loading, forceRecalculate } = usePatrimonio();
 
-  const portfolioData = useMemo(() => {
-    const total = assets.reduce((sum, asset) => sum + asset.value, 0);
-    const categorias = assets.reduce((acc, asset) => {
-      const key = asset.category; // Using the original category name
-      if (!acc[key]) {
-        acc[key] = 0;
-      }
-      acc[key] += asset.value;
-      return acc;
-    }, {} as Record<string, number>);
-
-    // Find the latest history entry to determine monthly change
-    const startOfMonthValue = initialHistory.length > 0 ? initialHistory[initialHistory.length - 1].value : total;
-    const monthlyProfit = total - startOfMonthValue;
-    const monthlyChange = startOfMonthValue > 0 ? (monthlyProfit / startOfMonthValue) * 100 : 0;
-  
-    return {
-      assets,
-      total,
-      monthlyChange: monthlyChange,
-      monthlyProfit: monthlyProfit,
-      lucroAcumulado: 52100, // This will need to be calculated dynamically later
-      categorias,
-      historico: initialHistory.map(h => ({ date: h.date, value: h.value }))
-    };
-  }, [assets, initialHistory]);
-
-  const { total, monthlyChange, monthlyProfit, lucroAcumulado, historico } = portfolioData;
-
-  const assetCategories = useMemo(() => {
-    if (!total) return [];
-    return [
-      { name: 'Ações', iconName: 'Activity', value: portfolioData.categorias['Ações'] || 0, variation: 8.1 },
-      { name: 'Cripto', iconName: 'Wallet', value: portfolioData.categorias['Cripto'] || 0, variation: 3.5 },
-      { name: 'Imóveis', iconName: 'Landmark', value: portfolioData.categorias['Imóveis'] || 0, variation: 0.2 },
-      { name: 'Caixa', iconName: 'Banknote', value: portfolioData.categorias['Caixa'] || 0, variation: 0.0 },
-      { name: 'Produtos', iconName: 'Box', value: portfolioData.categorias['Produtos'] || 0, variation: -2.0 },
-      { name: 'Infoprodutos', iconName: 'BookOpen', value: portfolioData.categorias['Infoprodutos'] || 0, variation: 12.0 },
-    ].map(cat => ({...cat, name: cat.name, value: cat.value, percentage: total > 0 ? (cat.value / total) * 100 : 0}));
-  }, [total, portfolioData.categorias]);
-
+  const assetCategoriesForTable = useMemo(() => {
+    return Object.entries(metrics.distribution.categories).map(([name, value]) => ({
+      name,
+      value,
+      percentage: metrics.totalPatrimonial > 0 ? (value / metrics.totalPatrimonial) * 100 : 0,
+      // Placeholder values, adjust as needed
+      iconName: 'Box', 
+      variation: 0
+    }));
+  }, [metrics.distribution.categories, metrics.totalPatrimonial]);
 
   return (
     <SidebarProvider>
@@ -100,40 +73,48 @@ export default function Home() {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="p-2">
-            {/* AI Insights Removed */}
+            <AiInsights metrics={metrics} />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <ClientOnly>
-          <DashboardHeader totalValue={total} monthlyChange={monthlyChange} />
+          <DashboardHeader totalValue={metrics.totalPatrimonial} monthlyChange={metrics.rentabilidadeMensal} />
           <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-            <SummaryCards 
-              totalValue={total} 
-              monthlyChange={monthlyChange} 
-              monthlyProfit={monthlyProfit} 
-              accumulatedProfit={lucroAcumulado} 
-            />
+            <div className="flex justify-between items-center">
+              <h2 className="text-3xl font-bold tracking-tight text-foreground">Dashboard 4D</h2>
+              <Button onClick={forceRecalculate} disabled={loading}>
+                <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                {loading ? 'Calculando...' : 'Recalcular Patrimônio'}
+              </Button>
+            </div>
+            
+            <SummaryCards metrics={metrics} />
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
               <div className="col-span-full lg:col-span-4 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                <PortfolioEvolutionChart data={historico} />
+                <PortfolioEvolutionChart data={metrics.lucroHistory} />
               </div>
               <div className="col-span-full lg:col-span-3 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
-                <PortfolioCompositionChart data={assetCategories} totalValue={total} />
+                <PortfolioCompositionChart data={metrics.distribution} totalValue={metrics.totalPatrimonial} />
               </div>
             </div>
             
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
-              <SmartIndicators portfolio={portfolioData} />
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
+              <div className="xl:col-span-2 rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
+                <EntradasSaidasChart data={{entradas: metrics.totalEntradas, saidas: metrics.totalSaidas}} />
+              </div>
+               <div className="rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
+                <LiquidezGauge value={metrics.liquidezPatrimonial} />
+              </div>
+               <div className="rounded-xl border bg-card text-card-foreground shadow transition-all hover:scale-[1.01] hover:shadow-lg">
+                 <SmartIndicators metrics={metrics} />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4">
-              <AssetTable assets={assetCategories} />
+              <AssetTable assets={assetCategoriesForTable} />
             </div>
 
-            <div className="flex justify-end">
-              <Button>Gerar Relatório (PDF/CSV)</Button>
-            </div>
           </main>
         </ClientOnly>
       </SidebarInset>

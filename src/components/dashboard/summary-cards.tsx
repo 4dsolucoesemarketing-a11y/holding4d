@@ -1,61 +1,61 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DollarSign, TrendingUp, Wallet, ArrowUp, ArrowDown } from 'lucide-react';
+import { DollarSign, TrendingUp, Wallet, ArrowUp, ArrowDown, Percent, Banknote } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { usePortfolioStore } from '@/hooks/use-portfolio-store';
+import type { PatrimonioMetrics } from '@/hooks/use-patrimonio';
 
-type SummaryCardsProps = {
-  totalValue: number;
-  monthlyChange: number;
-  monthlyProfit: number;
-  accumulatedProfit: number;
-};
-
-export default function SummaryCards({ totalValue, monthlyChange, monthlyProfit, accumulatedProfit }: SummaryCardsProps) {
-  const { monthlySalary } = usePortfolioStore();
+export default function SummaryCards({ metrics }: { metrics: PatrimonioMetrics }) {
 
   const formatCurrency = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
-  const isPositive = monthlyChange >= 0;
-  const isProfitPositive = monthlyProfit >= 0;
+  const isRentabilidadePositive = metrics.rentabilidadeMensal >= 0;
+  const isLucroPositive = metrics.lucroMes >= 0;
 
   const summaryData = [
     {
       title: 'Patrimônio Total',
-      value: formatCurrency(totalValue),
+      value: formatCurrency(metrics.totalPatrimonial),
       icon: Wallet,
-      description: `Lucro acumulado: ${formatCurrency(accumulatedProfit)}`,
       glowColor: 'hsl(var(--primary))'
     },
     {
-      title: 'Renda Mensal',
-      value: formatCurrency(monthlySalary),
-      icon: DollarSign,
-      description: 'Sua renda principal declarada',
+      title: 'Lucro do Mês',
+      value: formatCurrency(metrics.lucroMes),
+      icon: isLucroPositive ? TrendingUp: TrendingUp,
+      isCurrency: true,
+      isPositive: isLucroPositive,
+      glowColor: isLucroPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'
+    },
+    {
+      title: 'Entradas',
+      value: formatCurrency(metrics.totalEntradas),
+      icon: ArrowUp,
+      glowColor: 'hsl(var(--neon-green))'
+    },
+    {
+      title: 'Saídas',
+      value: formatCurrency(metrics.totalSaidas),
+      icon: ArrowDown,
+      glowColor: 'hsl(var(--neon-red))'
+    },
+    {
+      title: 'Caixa',
+      value: formatCurrency(metrics.caixa),
+      icon: Banknote,
       glowColor: 'hsl(var(--chart-4))'
     },
     {
-      title: 'Variação Mensal',
-      value: `${isPositive ? '+' : ''}${monthlyChange.toFixed(2)}%`,
-      icon: isPositive ? ArrowUp : ArrowDown,
-      description: 'Em relação ao início do mês',
+      title: 'Rentabilidade',
+      value: `${isRentabilidadePositive ? '+' : ''}${metrics.rentabilidadeMensal.toFixed(1)}%`,
+      icon: Percent,
       isPercentage: true,
-      isPositive: isPositive,
-      glowColor: isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'
-    },
-    {
-      title: 'Lucro do Mês',
-      value: formatCurrency(monthlyProfit),
-      icon: TrendingUp,
-      description: 'Baseado na variação patrimonial',
-      isCurrency: true,
-      isPositive: isProfitPositive,
-      glowColor: isProfitPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'
+      isPositive: isRentabilidadePositive,
+      glowColor: isRentabilidadePositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'
     },
   ];
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
       {summaryData.map((item, index) => (
         <Card
           key={index}
@@ -71,7 +71,6 @@ export default function SummaryCards({ totalValue, monthlyChange, monthlyProfit,
             <div className={cn('text-2xl font-bold break-words', (item.isPercentage || item.isCurrency) && (item.isPositive ? 'text-[hsl(var(--neon-green))]' : 'text-[hsl(var(--neon-red))]'))}>
                 {item.value}
             </div>
-            <p className="text-xs text-muted-foreground break-words">{item.description}</p>
           </CardContent>
         </Card>
       ))}

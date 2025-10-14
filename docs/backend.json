@@ -1,0 +1,69 @@
+{
+    "entities": {
+        "entrada": {
+            "title": "Entrada",
+            "description": "Representa uma entrada financeira (receita).",
+            "type": "object",
+            "properties": {
+                "nome": { "type": "string", "description": "Nome ou descrição da entrada." },
+                "valor": { "type": "number", "description": "Valor da entrada." },
+                "data": { "type": "string", "format": "date", "description": "Data da entrada." }
+            },
+            "required": ["nome", "valor", "data"]
+        },
+        "saida": {
+            "title": "Saída",
+            "description": "Representa uma saída financeira (despesa).",
+            "type": "object",
+            "properties": {
+                "nome": { "type": "string", "description": "Nome ou descrição da saída." },
+                "valor": { "type": "number", "description": "Valor da saída." },
+                "data": { "type": "string", "format": "date", "description": "Data da saída." }
+            },
+            "required": ["nome", "valor", "data"]
+        },
+        "ativo": {
+            "title": "Ativo",
+            "description": "Representa um ativo no portfólio.",
+            "type": "object",
+            "properties": {
+                "nome": { "type": "string", "description": "Nome do ativo." },
+                "categoria": { "type": "string", "enum": ["Ações", "Cripto", "Imóveis", "Produtos", "Infoprodutos", "Caixa"] },
+                "valor": { "type": "number", "description": "Valor do ativo." },
+                "data": { "type": "string", "format": "date", "description": "Data de aquisição do ativo." }
+            },
+            "required": ["nome", "categoria", "valor", "data"]
+        },
+         "lucro": {
+            "title": "Lucro",
+            "description": "Representa o registro histórico de lucro mensal.",
+            "type": "object",
+            "properties": {
+                "date": { "type": "string", "format": "date", "description": "Mês do registro." },
+                "value": { "type": "number", "description": "Valor do lucro no mês." }
+            },
+            "required": ["date", "value"]
+        }
+    },
+    "auth": {
+        "providers": ["anonymous"]
+    },
+    "firestore": {
+        "/entradas/{entradaId}": {
+            "schema": { "$ref": "#/entities/entrada" },
+            "description": "Coleção de todas as entradas financeiras."
+        },
+        "/saidas/{saidaId}": {
+            "schema": { "$ref": "#/entities/saida" },
+            "description": "Coleção de todas as saídas financeiras."
+        },
+        "/ativos/{ativoId}": {
+            "schema": { "$ref": "#/entities/ativo" },
+            "description": "Coleção de todos os ativos."
+        },
+        "/lucros/{lucroId}": {
+            "schema": { "$ref": "#/entities/lucro" },
+            "description": "Coleção para armazenar o histórico de lucros mensais."
+        }
+    }
+}

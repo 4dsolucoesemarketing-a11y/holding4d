@@ -1,46 +1,27 @@
 "use client";
 
 import { useState, useTransition, useMemo } from "react";
-import { Bot, Loader2 } from "lucide-react";
+import { Bot, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { getPortfolioSuggestions } from "@/app/actions";
-import type { SuggestPortfolioRebalancingOutput } from '@/ai/flows/suggest-portfolio-rebalancing';
-import { usePortfolioStore } from "@/hooks/use-portfolio-store";
+import { generatePortfolioInsights } from "@/ai/flows/generate-portfolio-insights";
+import type { GeneratePortfolioInsightsOutput } from '@/ai/flows/generate-portfolio-insights';
+import type { PatrimonioMetrics } from "@/hooks/use-patrimonio";
 
-export default function AiInsights() {
+export default function AiInsights({ metrics }: { metrics: PatrimonioMetrics }) {
   const [isPending, startTransition] = useTransition();
-  const [result, setResult] = useState<SuggestPortfolioRebalancingOutput | null>(null);
+  const [result, setResult] = useState<GeneratePortfolioInsightsOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { assets } = usePortfolioStore();
-
-  const portfolioData = useMemo(() => {
-    const total = assets.reduce((sum, asset) => sum + asset.value, 0);
-    const categorias = assets.reduce((acc, asset) => {
-      const key = asset.category.toLowerCase();
-      if (!acc[key]) {
-        acc[key] = 0;
-      }
-      acc[key] += asset.value;
-      return acc;
-    }, {} as Record<string, number>);
-
-    return {
-      total,
-      categorias,
-    };
-  }, [assets]);
-
 
   const handleAction = () => {
     startTransition(async () => {
       setError(null);
-      const response = await getPortfolioSuggestions(portfolioData);
-      if(response.error) {
-        setError(response.error);
-        setResult(null);
-      } else {
-        setResult(response.data);
+      setResult(null);
+      try {
+        const insights = await generatePortfolioInsights(metrics);
+        setResult(insights);
+      } catch (e: any) {
+        setError(e.message || "Falha ao gerar insights.");
       }
     });
   };
@@ -53,16 +34,15 @@ export default function AiInsights() {
           <span>Análise com IA</span>
         </CardTitle>
         <CardDescription>
-          Receba sugestões para otimizar sua carteira.
+          Receba insights para otimizar sua carteira.
         </CardDescription>
       </CardHeader>
       
       {result && !isPending && (
         <CardContent className="text-sm">
-            <p className="font-semibold mb-2">{result.reasoning}</p>
-            <ul className="list-disc pl-4 space-y-1 text-muted-foreground">
-                {result.suggestions.map((suggestion, index) => (
-                    <li key={index}>{suggestion}</li>
+            <ul className="list-disc pl-4 space-y-2 text-muted-foreground">
+                {result.insights.map((insight, index) => (
+                    <li key={index} className="text-sidebar-foreground/90">{insight}</li>
                 ))}
             </ul>
         </CardContent>
@@ -82,7 +62,10 @@ export default function AiInsights() {
               Analisando...
             </>
           ) : (
-            "Sugerir Rebalanceamento"
+            <>
+            <Sparkles className="mr-2 h-4 w-4"/>
+            Gerar Insights
+            </>
           )}
         </Button>
       </CardFooter>

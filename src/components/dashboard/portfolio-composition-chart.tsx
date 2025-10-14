@@ -1,6 +1,6 @@
 "use client"
 
-import { Pie, PieChart, Cell } from "recharts"
+import { Pie, PieChart, Cell, Legend } from "recharts"
 import {
   Card,
   CardContent,
@@ -15,43 +15,43 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart"
 import { useMemo } from "react";
+import { PatrimonioMetrics } from "@/hooks/use-patrimonio";
 
 type PortfolioCompositionChartProps = {
-  data: {
-    name: string
-    value: number
-    percentage: number
-  }[],
+  data: PatrimonioMetrics['distribution'];
   totalValue: number;
 }
 
 const chartColors = [
     "hsl(var(--chart-1))",
     "hsl(var(--chart-2))",
+    "hsl(var(--chart-3))",
+    "hsl(var(--chart-4))",
+    "hsl(var(--chart-5))",
     "hsl(200, 100%, 50%)",
-    "hsl(40, 100%, 50%)",
-    "hsl(300, 100%, 50%)",
-    "hsl(100, 100%, 50%)"
 ];
 
-
 export default function PortfolioCompositionChart({ data, totalValue }: PortfolioCompositionChartProps) {
+  const chartData = useMemo(() => {
+    return Object.entries(data.categories)
+      .map(([name, value]) => ({ name, value }))
+      .filter(item => item.value > 0);
+  }, [data]);
+  
   const chartConfig = useMemo(() => {
     const config: ChartConfig = {};
-    if (!data) return config;
-    data.forEach((item, index) => {
+    if (!chartData) return config;
+    chartData.forEach((item, index) => {
         config[item.name] = {
             label: item.name,
             color: chartColors[index % chartColors.length]
         }
     });
     return config;
-  }, [data]);
-
-  const chartData = useMemo(() => data?.filter(d => d.value > 0) ?? [], [data]);
+  }, [chartData]);
   
   const formatCurrency = (value: number) =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
   return (
     <>
@@ -69,12 +69,12 @@ export default function PortfolioCompositionChart({ data, totalValue }: Portfoli
               cursor={false}
               content={
                 <ChartTooltipContent 
-                  formatter={(value, name, props) => {
-                    const { payload } = props;
+                  formatter={(value, name) => {
+                    const percentage = totalValue > 0 ? ((value as number) / totalValue) * 100 : 0;
                     return (
                       <div className="flex flex-col gap-1">
                         <span className="font-semibold">{name}</span>
-                        <span className="text-muted-foreground">{formatCurrency(value as number)} ({payload.percentage.toFixed(1)}%)</span>
+                        <span className="text-muted-foreground">{formatCurrency(value as number)} ({percentage.toFixed(1)}%)</span>
                       </div>
                     )
                   }}
@@ -99,25 +99,22 @@ export default function PortfolioCompositionChart({ data, totalValue }: Portfoli
                 />
               ))}
             </Pie>
-            <text
-              x="50%"
-              y="50%"
-              textAnchor="middle"
-              dominantBaseline="middle"
-              className="fill-foreground text-xl font-bold"
-            >
-              {formatCurrency(totalValue)}
-            </text>
-            <text
-              x="50%"
-              y="50%"
-              textAnchor="middle"
-              dominantBaseline="middle"
-              dy="20"
-              className="fill-muted-foreground text-sm"
-            >
-              Total
-            </text>
+             <Legend
+              content={({ payload }) => {
+                return (
+                  <ul className="flex flex-wrap gap-x-4 gap-y-1 justify-center text-xs text-muted-foreground">
+                    {payload?.map((entry, index) => (
+                      <li key={`item-${index}`} className="flex items-center gap-1.5">
+                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: entry.color }} />
+                        {entry.value}
+                      </li>
+                    ))}
+                  </ul>
+                )
+              }}
+              verticalAlign="bottom"
+              wrapperStyle={{paddingBottom: "1rem"}}
+            />
           </PieChart>
         </ChartContainer>
       </CardContent>
