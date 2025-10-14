@@ -65,28 +65,28 @@ export default function LancamentoRapido() {
 
   return (
     <Card className="bg-sidebar-accent border-sidebar-border">
-      <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <PlusCircle className="h-5 w-5 text-primary"/>
+      <CardHeader className="p-4">
+        <CardTitle className="flex items-center gap-2 text-sm">
+          <PlusCircle className="h-4 w-4 text-primary"/>
           <span>Lançamento Rápido</span>
         </CardTitle>
-        <CardDescription>
-          Adicione entradas ou saídas rapidamente.
+        <CardDescription className="text-xs">
+          Adicione entradas ou saídas.
         </CardDescription>
       </CardHeader>
       
-      <CardContent>
+      <CardContent className="p-4 pt-0">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
             <FormField
               control={form.control}
               name="tipo"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tipo</FormLabel>
+                  <FormLabel className="text-xs">Tipo</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
-                      <SelectTrigger>
+                      <SelectTrigger className="h-8">
                         <SelectValue placeholder="Selecione o tipo" />
                       </SelectTrigger>
                     </FormControl>
@@ -105,9 +105,9 @@ export default function LancamentoRapido() {
               name="nome"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nome</FormLabel>
+                  <FormLabel className="text-xs">Nome</FormLabel>
                   <FormControl>
-                    <Input placeholder="Ex: Salário" {...field} />
+                    <Input placeholder="Ex: Salário" {...field} className="h-8" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -119,9 +119,9 @@ export default function LancamentoRapido() {
               name="valor"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Valor (R$)</FormLabel>
+                  <FormLabel className="text-xs">Valor (R$)</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="1000.00" {...field} />
+                    <Input type="number" placeholder="1000.00" {...field} className="h-8" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -133,16 +133,16 @@ export default function LancamentoRapido() {
               name="data"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Data</FormLabel>
+                  <FormLabel className="text-xs">Data</FormLabel>
                   <FormControl>
-                    <Input type="date" {...field} />
+                    <Input type="date" {...field} className="h-8" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
+            <Button type="submit" className="w-full h-9" disabled={isSubmitting}>
               {isSubmitting ? (
                 <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Adicionando...</>
               ) : (
