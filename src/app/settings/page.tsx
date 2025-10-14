@@ -9,7 +9,10 @@ import {
   Trash2,
   DollarSign,
   Download,
-  RotateCcw
+  RotateCcw,
+  Edit,
+  Save,
+  XCircle,
 } from "lucide-react";
 import {
   Sidebar,
@@ -23,7 +26,7 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import AiInsights from "@/components/dashboard/ai-insights";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,6 +36,8 @@ import { portfolioData, Asset } from "@/lib/data";
 
 export default function SettingsPage() {
   const [assets, setAssets] = useState<Asset[]>(portfolioData.assets);
+  const [editingAssetId, setEditingAssetId] = useState<string | null>(null);
+  const [editedAsset, setEditedAsset] = useState<Asset | null>(null);
 
   const handleAddAsset = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -52,6 +57,39 @@ export default function SettingsPage() {
 
   const handleDeleteAsset = (assetId: string) => {
     setAssets(assets.filter((asset) => asset.id !== assetId));
+  };
+  
+  const handleEditClick = (asset: Asset) => {
+    setEditingAssetId(asset.id);
+    setEditedAsset(asset);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingAssetId(null);
+    setEditedAsset(null);
+  };
+
+  const handleSaveEdit = (assetId: string) => {
+    if (!editedAsset) return;
+    setAssets(assets.map((asset) => (asset.id === assetId ? editedAsset : asset)));
+    setEditingAssetId(null);
+    setEditedAsset(null);
+  };
+  
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>, field: keyof Asset) => {
+    if (!editedAsset) return;
+  
+    let value: string | number = e.target.value;
+    if (field === 'value') {
+      value = parseFloat(value);
+    }
+  
+    setEditedAsset({ ...editedAsset, [field]: value });
+  };
+  
+  const handleSelectChange = (value: string, field: keyof Asset) => {
+    if (!editedAsset) return;
+    setEditedAsset({ ...editedAsset, [field]: value });
   };
 
   const formatCurrency = (value: number) =>
@@ -149,29 +187,68 @@ export default function SettingsPage() {
                     </div>
                   </div>
                   <div className="rounded-md border">
-                    <Table>
+                  <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Ativo</TableHead>
+                          <TableHead className="w-[200px]">Ativo</TableHead>
                           <TableHead>Categoria</TableHead>
                           <TableHead className="text-right">Valor</TableHead>
-                          <TableHead className="text-center">Ações</TableHead>
+                          <TableHead className="text-center w-[150px]">Ações</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {assets.map((asset) => (
                           <TableRow key={asset.id}>
-                            <TableCell className="font-medium">{asset.name}</TableCell>
-                            <TableCell>{asset.category}</TableCell>
-                            <TableCell className="text-right font-mono">{formatCurrency(asset.value)}</TableCell>
-                            <TableCell className="text-center space-x-1">
-                              <Button variant="ghost" size="icon" title="Vender">
-                                <DollarSign className="h-4 w-4 text-green-500" />
-                              </Button>
-                              <Button variant="ghost" size="icon" title="Excluir" onClick={() => handleDeleteAsset(asset.id)}>
-                                <Trash2 className="h-4 w-4 text-red-500" />
-                              </Button>
-                            </TableCell>
+                            {editingAssetId === asset.id && editedAsset ? (
+                              <>
+                                <TableCell>
+                                  <Input value={editedAsset.name} onChange={(e) => handleInputChange(e, 'name')} />
+                                </TableCell>
+                                <TableCell>
+                                  <Select value={editedAsset.category} onValueChange={(value) => handleSelectChange(value, 'category')}>
+                                    <SelectTrigger>
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="Ações">Ações</SelectItem>
+                                      <SelectItem value="Cripto">Cripto</SelectItem>
+                                      <SelectItem value="Imóveis">Imóveis</SelectItem>
+                                      <SelectItem value="Produtos">Produtos</SelectItem>
+                                      <SelectItem value="Infoprodutos">Infoprodutos</SelectItem>
+                                      <SelectItem value="Caixa">Caixa</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </TableCell>
+                                <TableCell className="text-right">
+                                  <Input type="number" value={editedAsset.value} onChange={(e) => handleInputChange(e, 'value')} className="text-right" />
+                                </TableCell>
+                                <TableCell className="text-center space-x-1">
+                                  <Button variant="ghost" size="icon" title="Salvar" onClick={() => handleSaveEdit(asset.id)}>
+                                    <Save className="h-4 w-4 text-green-500" />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" title="Cancelar" onClick={handleCancelEdit}>
+                                    <XCircle className="h-4 w-4 text-red-500" />
+                                  </Button>
+                                </TableCell>
+                              </>
+                            ) : (
+                              <>
+                                <TableCell className="font-medium">{asset.name}</TableCell>
+                                <TableCell>{asset.category}</TableCell>
+                                <TableCell className="text-right font-mono">{formatCurrency(asset.value)}</TableCell>
+                                <TableCell className="text-center space-x-1">
+                                  <Button variant="ghost" size="icon" title="Editar" onClick={() => handleEditClick(asset)}>
+                                    <Edit className="h-4 w-4 text-blue-500" />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" title="Vender">
+                                    <DollarSign className="h-4 w-4 text-green-500" />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" title="Excluir" onClick={() => handleDeleteAsset(asset.id)}>
+                                    <Trash2 className="h-4 w-4 text-red-500" />
+                                  </Button>
+                                </TableCell>
+                              </>
+                            )}
                           </TableRow>
                         ))}
                       </TableBody>
