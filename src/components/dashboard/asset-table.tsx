@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
 import { ArrowRight } from 'lucide-react';
 
-type Asset = {
+type AssetRow = {
   name: string;
   icon: LucideIcon;
   value: number;
@@ -28,7 +28,7 @@ type Asset = {
 };
 
 type AssetTableProps = {
-  assets: Asset[];
+  assets: AssetRow[];
 };
 
 export default function AssetTable({ assets }: AssetTableProps) {

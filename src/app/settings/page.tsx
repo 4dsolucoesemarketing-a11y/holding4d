@@ -1,9 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import {
   LayoutDashboard,
   Settings,
+  PlusCircle,
+  Trash2,
+  DollarSign,
+  Download,
+  RotateCcw
 } from "lucide-react";
 import {
   Sidebar,
@@ -17,10 +23,37 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import AiInsights from "@/components/dashboard/ai-insights";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { portfolioData, Asset } from "@/lib/data";
 
 export default function SettingsPage() {
+  const [assets, setAssets] = useState<Asset[]>(portfolioData.assets);
+
+  const handleAddAsset = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const newAsset: Asset = {
+      id: (assets.length + 1).toString(),
+      name: formData.get("name") as string,
+      category: formData.get("category") as Asset['category'],
+      value: parseFloat(formData.get("value") as string),
+      acquisitionDate: formData.get("date") as string,
+      status: "ativo",
+      notes: formData.get("notes") as string,
+    };
+    setAssets([...assets, newAsset]);
+    e.currentTarget.reset();
+  };
+
+  const formatCurrency = (value: number) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+
+
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon" side="left">
@@ -53,18 +86,95 @@ export default function SettingsPage() {
       </Sidebar>
       <SidebarInset>
         <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-          <Card>
+          <Card className="bg-card/80">
             <CardHeader>
-              <CardTitle>Configurações</CardTitle>
+              <CardTitle>⚙️ Configuração Financeira 4D</CardTitle>
               <CardDescription>
-                Gerencie as configurações da sua conta e do aplicativo.
+                Controle patrimonial ativo: adicione, venda e gerencie seus ativos.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <p>Página de configurações em construção.</p>
-              <Link href="/">
-                <Button variant="link" className="px-0">Voltar para o Dashboard</Button>
-              </Link>
+              <div className="grid md:grid-cols-3 gap-6">
+                <div className="md:col-span-1">
+                  <h3 className="text-lg font-semibold mb-4 text-primary">Adicionar Novo Ativo</h3>
+                  <form className="space-y-4" onSubmit={handleAddAsset}>
+                    <div>
+                      <Label htmlFor="name">Nome do Ativo</Label>
+                      <Input id="name" name="name" placeholder="Ex: Ações Apple" required />
+                    </div>
+                    <div>
+                      <Label htmlFor="category">Categoria</Label>
+                      <Select name="category" required>
+                        <SelectTrigger id="category">
+                          <SelectValue placeholder="Selecione a categoria" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Ações">Ações</SelectItem>
+                          <SelectItem value="Cripto">Cripto</SelectItem>
+                          <SelectItem value="Imóveis">Imóveis</SelectItem>
+                          <SelectItem value="Produtos">Produtos</SelectItem>
+                          <SelectItem value="Infoprodutos">Infoprodutos</SelectItem>
+                          <SelectItem value="Caixa">Caixa</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label htmlFor="value">Valor (R$)</Label>
+                      <Input id="value" name="value" type="number" step="0.01" placeholder="15000.00" required />
+                    </div>
+                    <div>
+                      <Label htmlFor="date">Data de Aquisição</Label>
+                      <Input id="date" name="date" type="date" required />
+                    </div>
+                    <div>
+                      <Label htmlFor="notes">Observações</Label>
+                      <Input id="notes" name="notes" placeholder="Corretora, localização, etc." />
+                    </div>
+                    <Button type="submit" className="w-full">
+                      <PlusCircle className="mr-2"/>
+                      Adicionar Ativo
+                    </Button>
+                  </form>
+                </div>
+                <div className="md:col-span-2">
+                  <div className="flex justify-between items-center mb-4">
+                    <h3 className="text-lg font-semibold text-primary">Tabela de Ativos</h3>
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="sm"><Download className="mr-2" /> Exportar CSV</Button>
+                      <Button variant="destructive" size="sm"><RotateCcw className="mr-2" /> Resetar Simulação</Button>
+                    </div>
+                  </div>
+                  <div className="rounded-md border">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Ativo</TableHead>
+                          <TableHead>Categoria</TableHead>
+                          <TableHead className="text-right">Valor</TableHead>
+                          <TableHead className="text-center">Ações</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {assets.map((asset) => (
+                          <TableRow key={asset.id}>
+                            <TableCell className="font-medium">{asset.name}</TableCell>
+                            <TableCell>{asset.category}</TableCell>
+                            <TableCell className="text-right font-mono">{formatCurrency(asset.value)}</TableCell>
+                            <TableCell className="text-center space-x-1">
+                              <Button variant="ghost" size="icon" title="Vender">
+                                <DollarSign className="h-4 w-4 text-green-500" />
+                              </Button>
+                              <Button variant="ghost" size="icon" title="Excluir">
+                                <Trash2 className="h-4 w-4 text-red-500" />
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </main>

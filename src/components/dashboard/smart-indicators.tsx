@@ -14,8 +14,8 @@ type SmartIndicatorsProps = {
 };
 
 export default function SmartIndicators({ portfolio }: SmartIndicatorsProps) {
-  const roiMensal = (portfolio.total * (portfolio.variacaoMensal / 100)) / portfolio.total * 100;
-  const liquidez = (portfolio.categorias.caixa / portfolio.total) * 100;
+  const roiMensal = portfolio.total > 0 ? (portfolio.total * (portfolio.variacaoMensal / 100)) / portfolio.total * 100 : 0;
+  const liquidez = portfolio.total > 0 ? (portfolio.categorias.caixa / portfolio.total) * 100 : 0;
   // Dummy volatility for risk calculation
   const volatilidadeMedia = 0.8; 
   const riscoFinanceiro = Math.abs(portfolio.variacaoMensal) * volatilidadeMedia;

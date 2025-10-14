@@ -11,6 +11,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { portfolioData } from '@/lib/data';
+import type { Asset } from '@/lib/data';
 import {
   Sidebar,
   SidebarContent,
@@ -30,20 +31,21 @@ import PortfolioEvolutionChart from '@/components/dashboard/portfolio-evolution-
 import SmartIndicators from '@/components/dashboard/smart-indicators';
 import AiInsights from '@/components/dashboard/ai-insights';
 import { Button } from '@/components/ui/button';
-import { SidebarTrigger } from '@/components/ui/sidebar';
 import Link from 'next/link';
+import { useMemo } from 'react';
 
 export default function Home() {
-  const { total, variacaoMensal, lucroAcumulado, categorias, historico } = portfolioData;
+  const { total, variacaoMensal, lucroAcumulado, assets, historico } = portfolioData;
 
-  const assetCategories = [
-    { name: 'Ações (Nomad)', icon: Activity, value: categorias.acoes, percentage: (categorias.acoes / total) * 100, variation: 8.1 },
-    { name: 'Criptomoedas', icon: Wallet, value: categorias.cripto, percentage: (categorias.cripto / total) * 100, variation: 3.5 },
-    { name: 'Imóveis', icon: Landmark, value: categorias.imoveis, percentage: (categorias.imoveis / total) * 100, variation: 0.2 },
-    { name: 'Caixa / Reserva', icon: Banknote, value: categorias.caixa, percentage: (categorias.caixa / total) * 100, variation: 0.0 },
-    { name: 'Estoque (Touchik)', icon: Box, value: categorias.produtos, percentage: (categorias.produtos / total) * 100, variation: -2.0 },
-    { name: 'Infoprodutos 4D', icon: BookOpen, value: categorias.infoprodutos, percentage: (categorias.infoprodutos / total) * 100, variation: 12.0 },
-  ];
+  const assetCategories = useMemo(() => [
+    { name: 'Ações', icon: Activity, value: portfolioData.categorias['ações'] || 0, variation: 8.1 },
+    { name: 'Criptomoedas', icon: Wallet, value: portfolioData.categorias['cripto'] || 0, variation: 3.5 },
+    { name: 'Imóveis', icon: Landmark, value: portfolioData.categorias['imóveis'] || 0, variation: 0.2 },
+    { name: 'Caixa', icon: Banknote, value: portfolioData.categorias['caixa'] || 0, variation: 0.0 },
+    { name: 'Produtos', icon: Box, value: portfolioData.categorias['produtos'] || 0, variation: -2.0 },
+    { name: 'Infoprodutos', icon: BookOpen, value: portfolioData.categorias['infoprodutos'] || 0, variation: 12.0 },
+  ].map(cat => ({...cat, percentage: (cat.value / total) * 100 })), [total]);
+
 
   return (
     <SidebarProvider>
