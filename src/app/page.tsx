@@ -41,7 +41,7 @@ export default function Home() {
   const portfolioData = useMemo(() => {
     const total = assets.reduce((sum, asset) => sum + asset.value, 0);
     const categorias = assets.reduce((acc, asset) => {
-      const key = asset.category.toLowerCase();
+      const key = asset.category; // Using the original category name
       if (!acc[key]) {
         acc[key] = 0;
       }
@@ -62,12 +62,12 @@ export default function Home() {
   const { total, variacaoMensal, lucroAcumulado, historico } = portfolioData;
 
   const assetCategories = useMemo(() => [
-    { name: 'Ações', iconName: 'Activity', value: portfolioData.categorias['ações'] || 0, variation: 8.1 },
-    { name: 'Cripto', iconName: 'Wallet', value: portfolioData.categorias['cripto'] || 0, variation: 3.5 },
-    { name: 'Imóveis', iconName: 'Landmark', value: portfolioData.categorias['imóveis'] || 0, variation: 0.2 },
-    { name: 'Caixa', iconName: 'Banknote', value: portfolioData.categorias['caixa'] || 0, variation: 0.0 },
-    { name: 'Produtos', iconName: 'Box', value: portfolioData.categorias['produtos'] || 0, variation: -2.0 },
-    { name: 'Infoprodutos', iconName: 'BookOpen', value: portfolioData.categorias['infoprodutos'] || 0, variation: 12.0 },
+    { name: 'Ações', iconName: 'Activity', value: portfolioData.categorias['Ações'] || 0, variation: 8.1 },
+    { name: 'Cripto', iconName: 'Wallet', value: portfolioData.categorias['Cripto'] || 0, variation: 3.5 },
+    { name: 'Imóveis', iconName: 'Landmark', value: portfolioData.categorias['Imóveis'] || 0, variation: 0.2 },
+    { name: 'Caixa', iconName: 'Banknote', value: portfolioData.categorias['Caixa'] || 0, variation: 0.0 },
+    { name: 'Produtos', iconName: 'Box', value: portfolioData.categorias['Produtos'] || 0, variation: -2.0 },
+    { name: 'Infoprodutos', iconName: 'BookOpen', value: portfolioData.categorias['Infoprodutos'] || 0, variation: 12.0 },
   ].map(cat => ({...cat, percentage: total > 0 ? (cat.value / total) * 100 : 0})), [total, portfolioData.categorias]);
 
 

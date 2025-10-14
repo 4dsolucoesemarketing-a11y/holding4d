@@ -43,7 +43,7 @@ export default function AssetTable({ assets }: AssetTableProps) {
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
   return (
-    <Card>
+    <Card className="transition-all hover:shadow-lg">
       <CardHeader>
         <CardTitle>Painel de Ativos</CardTitle>
         <CardDescription>Visão detalhada por categoria de ativo.</CardDescription>
@@ -63,7 +63,7 @@ export default function AssetTable({ assets }: AssetTableProps) {
             {assets.map((asset) => {
               const isPositive = asset.variation >= 0;
               return (
-                <TableRow key={asset.name} className="cursor-pointer hover:bg-muted/50">
+                <TableRow key={asset.name} className="cursor-pointer hover:bg-muted/50 transition-all duration-200">
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <Icon name={asset.iconName} className="h-5 w-5 text-muted-foreground" />

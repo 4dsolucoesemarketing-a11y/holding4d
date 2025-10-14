@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Droplets, Target, Shield, Gauge } from 'lucide-react';
+import { usePortfolioStore } from '@/hooks/use-portfolio-store';
 
 type SmartIndicatorsProps = {
   portfolio: {
@@ -7,15 +8,19 @@ type SmartIndicatorsProps = {
     variacaoMensal: number;
     lucroAcumulado: number;
     categorias: {
-      caixa: number;
       [key: string]: number;
     };
   };
 };
 
 export default function SmartIndicators({ portfolio }: SmartIndicatorsProps) {
+  const { assets } = usePortfolioStore();
+
+  const totalValue = assets.reduce((sum, asset) => sum + asset.value, 0);
+  const cashValue = assets.find(asset => asset.category === 'Caixa')?.value || 0;
+
   const roiMensal = portfolio.total > 0 ? (portfolio.total * (portfolio.variacaoMensal / 100)) / portfolio.total * 100 : 0;
-  const liquidez = portfolio.total > 0 ? (portfolio.categorias.caixa / portfolio.total) * 100 : 0;
+  const liquidez = totalValue > 0 ? (cashValue / totalValue) * 100 : 0;
   // Dummy volatility for risk calculation
   const volatilidadeMedia = 0.8; 
   const riscoFinanceiro = Math.abs(portfolio.variacaoMensal) * volatilidadeMedia;
@@ -53,7 +58,7 @@ export default function SmartIndicators({ portfolio }: SmartIndicatorsProps) {
       {indicators.map((indicator) => {
         const Icon = indicator.icon;
         return (
-          <Card key={indicator.title}>
+          <Card key={indicator.title} className="transition-all hover:scale-105 hover:shadow-lg">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">{indicator.title}</CardTitle>
               <Icon className="h-4 w-4 text-muted-foreground" />
