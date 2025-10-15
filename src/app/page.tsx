@@ -13,7 +13,7 @@ import { useDashboard } from './layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import RealTimeQuotes from '@/components/dashboard/real-time-quotes';
 
-function DashboardPage() {
+function DashboardPageContent() {
   const { metrics, loading } = useDashboard();
 
   const assetCategoriesForTable = useMemo(() => {
@@ -89,7 +89,7 @@ function DashboardPage() {
 export default function Home() {
   return (
     <ClientOnly>
-      <DashboardPage />
+      <DashboardPageContent />
     </ClientOnly>
   );
 }

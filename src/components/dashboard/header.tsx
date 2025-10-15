@@ -17,16 +17,14 @@ import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { cn } from '@/lib/utils';
 import { SidebarTrigger } from '../ui/sidebar';
 import { Skeleton } from '../ui/skeleton';
+import { useDashboard } from '@/app/layout';
 
-type DashboardHeaderProps = {
-  totalValue?: number;
-  monthlyChange?: number;
-  loading?: boolean;
-};
-
-export default function DashboardHeader({ totalValue = 0, monthlyChange = 0, loading = false }: DashboardHeaderProps) {
-  const formattedValue = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(totalValue);
-  const isPositive = monthlyChange >= 0;
+export default function DashboardHeader() {
+  const { metrics, loading } = useDashboard();
+  const { totalPatrimonial, rentabilidadeMensal } = metrics;
+  
+  const formattedValue = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(totalPatrimonial);
+  const isPositive = rentabilidadeMensal >= 0;
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
@@ -48,7 +46,7 @@ export default function DashboardHeader({ totalValue = 0, monthlyChange = 0, loa
               )}
               style={{ textShadow: `0 0 8px ${isPositive ? 'hsl(var(--neon-green))' : 'hsl(var(--neon-red))'}` }}
             >
-              {isPositive ? '▲' : '▼'} {monthlyChange.toFixed(2)}%
+              {isPositive ? '▲' : '▼'} {rentabilidadeMensal.toFixed(2)}%
             </span>
           </>
         )}

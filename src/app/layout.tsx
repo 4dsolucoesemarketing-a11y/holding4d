@@ -19,12 +19,13 @@ import {
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { FirestoreAtivo, FirestoreEntrada, FirestoreSaida } from '@/lib/data';
-import { createContext, useContext, ReactNode } from 'react';
-import type { PatrimonioMetrics } from '@/hooks/use-patrimonio';
 import DashboardHeader from '@/components/dashboard/header';
 import SidebarResumoMensal from '@/components/dashboard/sidebar-resumo-mensal';
 import { usePatrimonio } from '@/hooks/use-patrimonio';
+import { createContext, useContext, ReactNode } from 'react';
+import type { PatrimonioMetrics } from '@/hooks/use-patrimonio';
+import type { FirestoreAtivo, FirestoreEntrada, FirestoreSaida } from '@/lib/data';
+
 
 type DashboardContextType = {
     metrics: PatrimonioMetrics;
@@ -47,7 +48,7 @@ export function useDashboard() {
 function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { metrics, loading, entradas, saidas, ativos } = usePatrimonio();
-  
+
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon" side="left">
@@ -80,7 +81,7 @@ function DashboardLayout({ children }: { children: React.ReactNode }) {
       </Sidebar>
       <main className="flex-1 flex flex-col">
         <DashboardContext.Provider value={{ metrics, loading, entradas, saidas, ativos }}>
-           <DashboardHeader totalValue={metrics.totalPatrimonial} monthlyChange={metrics.rentabilidadeMensal} loading={loading} />
+           <DashboardHeader />
            {children}
         </DashboardContext.Provider>
       </main>
@@ -101,7 +102,7 @@ export default function RootLayout({
         <meta name="description" content="Seu terminal financeiro pessoal." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
