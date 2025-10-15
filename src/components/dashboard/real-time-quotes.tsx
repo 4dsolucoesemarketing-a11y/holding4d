@@ -54,7 +54,7 @@ function RealTimeQuotesContent() {
   };
 
   return (
-    <Card className="flex flex-col h-full">
+    <>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
             <Globe className="h-5 w-5 text-primary" />
@@ -86,14 +86,16 @@ function RealTimeQuotesContent() {
           );
         })}
       </CardContent>
-    </Card>
+    </>
   );
 }
 
 export default function RealTimeQuotes() {
     return (
-        <ClientOnly>
-            <RealTimeQuotesContent />
-        </ClientOnly>
+        <Card className="flex flex-col h-full">
+            <ClientOnly>
+                <RealTimeQuotesContent />
+            </ClientOnly>
+        </Card>
     )
 }
