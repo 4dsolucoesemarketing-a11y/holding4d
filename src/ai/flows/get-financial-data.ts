@@ -29,22 +29,26 @@ const getMarketPrice = ai.defineTool(
     // Note: This is not a Google API, but a public one.
     try {
       // For crypto like BTC-USD
-      const cryptoResponse = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd`);
-      if (cryptoResponse.ok) {
-        const data: any = await cryptoResponse.json();
-        if (data.bitcoin && data.bitcoin.usd) {
-          console.log(`[getMarketPrice] Found BTC price: ${data.bitcoin.usd}`);
-          return { price: data.bitcoin.usd };
+      if (input.ticker.toUpperCase() === 'BTC-USD') {
+        const cryptoResponse = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd`);
+        if (cryptoResponse.ok) {
+          const data: any = await cryptoResponse.json();
+          if (data.bitcoin && data.bitcoin.usd) {
+            console.log(`[getMarketPrice] Found BTC price: ${data.bitcoin.usd}`);
+            return { price: data.bitcoin.usd };
+          }
         }
       }
       
       // For currency like USD-BRL
-      const currencyResponse = await fetch(`https://api.exchangerate-api.com/v4/latest/USD`);
-       if (currencyResponse.ok) {
-        const data: any = await currencyResponse.json();
-        if (data.rates && data.rates.BRL && input.ticker.toUpperCase() === 'USD/BRL') {
-             console.log(`[getMarketPrice] Found BRL price: ${data.rates.BRL}`);
-          return { price: data.rates.BRL };
+      if (input.ticker.toUpperCase() === 'USD/BRL') {
+        const currencyResponse = await fetch(`https://api.exchangerate-api.com/v4/latest/USD`);
+        if (currencyResponse.ok) {
+          const data: any = await currencyResponse.json();
+          if (data.rates && data.rates.BRL) {
+              console.log(`[getMarketPrice] Found BRL price: ${data.rates.BRL}`);
+            return { price: data.rates.BRL };
+          }
         }
       }
 
@@ -70,23 +74,13 @@ const FinancialDataOutputSchema = z.object({
 export type FinancialDataOutput = z.infer<typeof FinancialDataOutputSchema>;
 
 
-export async function getFinancialData(input: FinancialDataInput): Promise<FinancialDataOutput> {
-  const llmResponse = await ai.generate({
-    prompt: `What is the current price of ${input.ticker}?`,
-    model: 'googleai/gemini-2.5-flash',
-    tools: [getMarketPrice],
-  });
-
-  const toolResponse = llmResponse.toolRequest();
-  
-  if (toolResponse) {
-     const toolOutput = await toolResponse.execute();
-     if(toolOutput) {
-         const price = (toolOutput[0].output as any).price;
-         return { price };
-     }
+export async function getFinancialData(input: FinancialDataInput): Promise<FinancialDataOutput | null> {
+  try {
+    // Call the tool directly instead of using ai.generate
+    const result = await getMarketPrice(input);
+    return result;
+  } catch (error) {
+    console.error(`Error in getFinancialData for ticker ${input.ticker}:`, error);
+    return null;
   }
-
-  // Fallback if the tool doesn't work as expected
-  return { price: 0 };
 }

@@ -28,7 +28,7 @@ function RealTimeQuotesContent() {
         quotes.map(async (quote) => {
           try {
             const result = await getFinancialData({ ticker: quote.ticker });
-            return { ...quote, price: result.price };
+            return { ...quote, price: result?.price ?? null };
           } catch (error) {
             console.error(`Failed to fetch price for ${quote.ticker}`, error);
             return { ...quote, price: null };
