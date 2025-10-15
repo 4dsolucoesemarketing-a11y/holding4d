@@ -43,8 +43,7 @@ function RealTimeQuotesContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const formatCurrency = (value: number | null, currency = "USD") => {
-    if (value === null) return <Skeleton className="h-6 w-24" />;
+  const formatCurrency = (value: number, currency = "USD") => {
     return new Intl.NumberFormat(currency === 'BRL' ? 'pt-BR' : 'en-US', {
       style: "currency",
       currency: currency,
@@ -74,8 +73,8 @@ function RealTimeQuotesContent() {
                 </div>
               </div>
               <div className="text-right">
-                {loading ? (
-                    <Skeleton className="h-6 w-24" />
+                {loading || quote.price === null ? (
+                    <Skeleton className="h-7 w-24" />
                 ) : (
                     <p className="text-lg font-bold font-mono">
                         {formatCurrency(quote.price, quote.ticker === 'USD/BRL' ? 'BRL' : 'USD')}
@@ -89,6 +88,7 @@ function RealTimeQuotesContent() {
     </>
   );
 }
+
 
 export default function RealTimeQuotes() {
     return (
