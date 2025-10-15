@@ -16,7 +16,7 @@ type Quote = {
 
 function RealTimeQuotesContent() {
   const [quotes, setQuotes] = useState<Quote[]>([
-    { name: "Bitcoin (USD)", ticker: "BTC/USD", price: null, icon: Bitcoin },
+    { name: "Bitcoin (USD)", ticker: "BTC-USD", price: null, icon: Bitcoin },
     { name: "Dólar (BRL)", ticker: "USD/BRL", price: null, icon: DollarSign },
   ]);
   const [loading, setLoading] = useState(true);
